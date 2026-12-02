@@ -4,7 +4,7 @@
 
 .commission-filters>label:last-child{flex:1 1 240px}.commission-filters select{min-height:44px}.commission-record summary{min-height:44px;align-items:center}.commission-layout>*{min-width:0}@media(max-width:760px){.section-tools.commission-filters>label:not(.check){flex:1 1 100%;width:100%;min-width:0}.commission-filters select{min-width:0}.commission-meeting{grid-template-columns:90px minmax(0,1fr)}}
 
-.commission-activity{margin:1.5rem 0 1rem}.commission-activity h3{font-size:13px;font-weight:500;margin-bottom:3px}.commission-activity .note{font-size:11px}.commission-activity svg{display:block;width:100%;height:104px;color:#667570;margin-top:8px}.commission-activity svg text{font-size:10px;fill:var(--muted);font-family:Arial,Helvetica,sans-serif}.commission-activity-data{font-size:11px;color:var(--muted)}.commission-activity-data summary{width:fit-content;padding-block:6px}.commission-activity .commission-activity-data table{max-width:440px}.commission-layout{gap:2rem;margin-top:1.5rem}.commission-layout h3{font-size:15px;margin-bottom:5px}.commission-next{padding:1rem}.commission-next>.note{font-size:11px}.commission-next>div>p{font-size:12px}.commission-filters{margin-top:1rem;flex-wrap:wrap}.commission-history{margin-top:2rem}
+.commission-activity{margin:1.5rem 0 1rem}.commission-activity h3{font-size:13px;font-weight:500;margin-bottom:3px}.commission-activity .note{font-size:11px}.commission-activity svg{display:block;width:100%;height:132px;color:#667570;margin-top:8px}.commission-activity svg text{font-size:10px;fill:var(--muted);font-family:Arial,Helvetica,sans-serif}.commission-activity-data{font-size:11px;color:var(--muted)}.commission-activity-data summary{width:fit-content;padding-block:6px}.commission-activity .commission-activity-data table{max-width:640px}.commission-layout{gap:2rem;margin-top:1.5rem}.commission-layout h3{font-size:15px;margin-bottom:5px}.commission-next{padding:1rem}.commission-next>.note{font-size:11px}.commission-next>div>p{font-size:12px}.commission-filters{margin-top:1rem;flex-wrap:wrap}.commission-history{margin-top:2rem}
 @media(max-width:760px){.commission-activity{margin-top:1rem}.commission-layout{gap:1.5rem}}
 
 .commission-comparison {min-width:0}
@@ -40,13 +40,13 @@
 .commission-mix dt {font-size:12px;font-weight:700}
 .commission-mix dd {margin:0}
 .commission-mix-bar {display:flex;height:9px;margin:5px 0;background:#e7e9e4}
-.commission-mix [data-scope="single"] {--scope-color:var(--ley)}
-.commission-mix [data-scope="joint"] {--scope-color:var(--accent)}
-.commission-mix [data-scope="unknown"] {--scope-color:var(--ink);--scope-pattern:repeating-linear-gradient(135deg,var(--ink) 0 2px,var(--paper) 2px 4px)}
+:is(.commission-mix,.commission-activity) [data-scope="single"] {--scope-color:var(--ley)}
+:is(.commission-mix,.commission-activity) [data-scope="joint"] {--scope-color:var(--accent)}
+:is(.commission-mix,.commission-activity) [data-scope="unknown"] {--scope-color:var(--ink);--scope-pattern:repeating-linear-gradient(135deg,var(--ink) 0 2px,var(--paper) 2px 4px)}
 .commission-mix-bar span {background:var(--scope-pattern,var(--scope-color))}
-.commission-mix ul {display:flex;flex-wrap:wrap;gap:3px 10px;list-style:none;margin:0;padding:0}
-.commission-mix li {display:flex;align-items:center;gap:4px;font-size:11px;color:var(--muted)}
-.commission-mix li::before {content:"";width:9px;height:9px;background:var(--scope-pattern,var(--scope-color))}
+.commission-mix ul,.commission-activity-key {display:flex;flex-wrap:wrap;gap:3px 10px;list-style:none;margin:0;padding:0}
+.commission-mix li,.commission-activity-key li {display:flex;align-items:center;gap:4px;font-size:11px;color:var(--muted)}
+.commission-mix li::before,.commission-activity-key li::before {content:"";width:9px;height:9px;background:var(--scope-pattern,var(--scope-color))}
 .commission-scope-note {margin-bottom:6px;font-size:11px}
 .commission-comparison-table :is(th,td) {padding:6px;font-size:11px}
 .commission-comparison-table tbody button {min-height:30px;padding:3px 0;text-align:left;border:0;background:transparent;font-size:11px}
@@ -64,3 +64,7 @@
   .commission-metrics {grid-template-columns:minmax(0,1fr);gap:10px}
   .commission-metrics > div + div {border-left:0;border-top:1px solid var(--line);padding:10px 0 0}
 }
+
+.commission-activity-key {margin:2px 0 6px}
+.commission-activity rect[data-scope] {fill:var(--scope-color)}
+.commission-activity rect[data-scope="unknown"] {fill:url(#commission-activity-unknown)}

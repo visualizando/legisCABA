@@ -19,7 +19,17 @@ test('exclude protocol, absent rows and unidentified commissions',()=>{
   assert.equal(ranking([...rows.slice(0,2),rows[0]])[0].total,2);
 });
 test('monthly series includes zero months within coverage',()=>{
-  assert.deepEqual(monthly([row('1','2026-01-03')],'all','2026-01','2026-03'),[{month:'2026-01',count:1},{month:'2026-02',count:0},{month:'2026-03',count:0}]);
+  const rows=[
+    row('1','2026-01-03'),
+    row('2','2026-01-04','10:00',{notas:'En conjunto con la Comisión de Justicia'}),
+    row('3','2026-01-05','10:00',{detalle_incompleto:true}),
+    row('4','2026-02-02','10:00',{comision_id:'99'}),
+  ];
+  assert.deepEqual(monthly(eligible(rows,{commission:'50'}),'all','2026-01','2026-03'),[
+    {month:'2026-01',count:3,scopes:{single:1,joint:1,unknown:1}},
+    {month:'2026-02',count:0,scopes:{single:0,joint:0,unknown:0}},
+    {month:'2026-03',count:0,scopes:{single:0,joint:0,unknown:0}},
+  ]);
   assert.equal(monthly([],'2026').length,12);
 });
 test('agenda ignores statistical year but honors commission and type',()=>{

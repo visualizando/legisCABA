@@ -92,8 +92,16 @@ export function swarmLayout(groups,axis,radius,d3){
 }
 export function monthly(rows,year,from,to){
   const counts=new Map();
-  for(const r of rows){const key=r.fecha.slice(0,7);counts.set(key,(counts.get(key)||0)+1);}
+  const empty=()=>({single:0,joint:0,unknown:0});
+  for(const row of rows){
+    const key=row.fecha.slice(0,7);
+    if(!counts.has(key))counts.set(key,empty());
+    counts.get(key)[row.alcance||meetingScope(row)]++;
+  }
   let keys=year!=='all'?Array.from({length:12},(_,i)=>`${year}-${String(i+1).padStart(2,'0')}`):[...counts.keys()].sort();
   if(year==='all'&&from&&to){keys=[];let cursor=from;while(cursor<=to){keys.push(cursor);const [y,m]=cursor.split('-').map(Number);cursor=`${m===12?y+1:y}-${String(m===12?1:m+1).padStart(2,'0')}`;}}
-  return keys.map(month=>({month,count:counts.get(month)||0}));
+  return keys.map(month=>{
+    const scopes=counts.get(month)||empty();
+    return {month,count:scopes.single+scopes.joint+scopes.unknown,scopes};
+  });
 }

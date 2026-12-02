@@ -67,21 +67,28 @@ export function comparisonStats(groups,commission){
   };
 }
 
-export function swarmLayout(groups,x,spacing){
-  const placed=[];
-  for(const group of [...groups].reverse()){
-    const cx=x(group.total);
-    const neighbors=placed.filter(point=>Math.abs(cx-point.cx)<spacing);
-    const candidates=[0];
-    for(const point of neighbors){
-      const dy=Math.sqrt(spacing**2-(cx-point.cx)**2);
-      candidates.push(point.dy-dy,point.dy+dy);
+export function swarmLayout(groups,axis,radius,d3){
+  const step=axis(1)-axis(0);
+  const drift=Math.min(radius*1.8,step*.44);
+  const points=groups.map((group,index)=>({
+    ...group,home:axis(group.total),
+    x:axis(group.total)+Math.cos(index*2.4)*drift*.8,
+    y:Math.sin(index*2.4)*radius,
+  }));
+  const simulation=d3.forceSimulation(points)
+    .force('x',d3.forceX(point=>point.home).strength(.13))
+    .force('y',d3.forceY(0).strength(.035))
+    .force('collision',d3.forceCollide(radius+2).iterations(5))
+    .stop();
+  for(let tick=0;tick<220;tick++){
+    simulation.tick();
+    for(const point of points){
+      const x=Math.max(point.home-drift,Math.min(point.home+drift,point.x));
+      if(x!==point.x)point.vx=0;
+      point.x=x;
     }
-    candidates.sort((a,b)=>Math.abs(a)-Math.abs(b)||a-b);
-    const dy=candidates.find(y=>neighbors.every(point=>Math.hypot(cx-point.cx,y-point.dy)>=spacing-1e-8));
-    placed.push({...group,cx,dy});
   }
-  return placed;
+  return points;
 }
 export function monthly(rows,year,from,to){
   const counts=new Map();

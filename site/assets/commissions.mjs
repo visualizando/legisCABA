@@ -1,4 +1,4 @@
-import {eligible,historical,upcoming,ranking,comparisonStats,swarmLayout,monthly,localNow} from './commissions-model.mjs?v=20261202-comparacion';
+import {eligible,historical,upcoming,ranking,comparisonStats,swarmLayout,monthly,localNow} from './commissions-model.mjs?v=20261202-ajustes';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pretty=s=>s.toLocaleLowerCase('es-AR').replace(/(^|\s)\p{L}/gu,c=>c.toLocaleUpperCase('es-AR'));
 const date=s=>new Date(s+'T12:00:00').toLocaleDateString('es-AR',{day:'numeric',month:'short',year:'numeric'});
@@ -19,10 +19,11 @@ function agenda(data,filters={},limit=6){
   const stale=(Date.now()-new Date(data.actualizado).getTime())/86400000>2;
   return `${stale?'<p class="commission-stale">La captura tiene más de dos días. Consultá la agenda oficial para confirmar horarios.</p>':''}${rows.length?`<ol class="commission-agenda">${rows.slice(0,limit).map(meeting).join('')}</ol>${rows.length>limit?`<p class="note">${rows.length-limit} convocatorias más en la ${source}.</p>`:''}`:'<p>No hay próximas reuniones de diputados o asesores publicadas en la captura para esta selección.</p>'}<p class="note">Horarios de Buenos Aires. Consulta hasta el ${date(data.hasta)}. ${source}.</p>`;
 }
-function activityLine(target,months){
+function activityBars(target,months){
   const width=Math.max(280,target.clientWidth),height=104,left=28,right=12,top=8,bottom=24;
   const peak=Math.max(1,...months.map(m=>m.count));
-  const x=i=>left+i/Math.max(1,months.length-1)*(width-left-right);
+  const bars=globalThis.d3.scaleBand(months.map(m=>m.month),[left,width-right]).padding(.22);
+  const x=i=>bars(months[i].month)+bars.bandwidth()/2;
   const y=n=>height-bottom-n/peak*(height-top-bottom);
   const label=m=>new Date(m+'-15T12:00:00').toLocaleDateString('es-AR',{month:'short',year:'numeric'});
   const ticks=months.map((m,i)=>i===0||i===months.length-1||(m.month.endsWith('-01')&&i>3&&i<months.length-4)?i:-1).filter(i=>i>=0);
@@ -31,21 +32,20 @@ function activityLine(target,months){
   target.innerHTML=`<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Convocatorias mensuales de todas las comisiones"><title>${esc(description)}</title>
     <path d="M${left},${y(0)}H${width-right}" stroke="var(--line)" fill="none"/>
     <text x="${left-7}" y="${y(peak)+4}" text-anchor="end">${peak}</text><text x="${left-7}" y="${y(0)+3}" text-anchor="end">0</text>
-    <polyline points="${months.map((m,i)=>`${x(i)},${y(m.count)}`).join(' ')}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    ${months.map(m=>`<rect x="${bars(m.month)}" y="${y(m.count)}" width="${bars.bandwidth()}" height="${y(0)-y(m.count)}" fill="currentColor"><title>${esc(label(m.month))}: ${m.count}</title></rect>`).join('')}
     ${visibleTicks.map(i=>`<text x="${x(i)}" y="${height-4}" text-anchor="${i===0?'start':i===months.length-1?'end':'middle'}">${esc(i===0||i===months.length-1?label(months[i].month):months[i].month.slice(0,4))}</text>`).join('')}</svg>`;
 }
 
 function comparisonMetrics(groups,stats){
   if(!groups.length)return '';
-  const extreme=(label,group)=>{
-    const ties=groups.filter(g=>g.total===group.total);
-    const names=ties.length===1?pretty(group.name):`${ties.length} comisiones`;
-    return `<div><dt>${label}</dt><dd>${group.total}<small>${esc(names)}</small></dd></div>`;
-  };
+  const min=groups.at(-1).total;
+  const least=groups.filter(group=>group.total===min);
+  const most=groups.filter(group=>group.total===groups[0].total);
+  const minimumLabel=min===0?'Comisiones sin reuniones':`Comisiones que se reunieron ${min===1?'una vez':`${min} veces`}`;
   return `<dl class="commission-metrics">
-    ${extreme('Mínimo',groups.at(-1))}
-    <div><dt>Promedio</dt><dd>${fmt.format(stats.mean)}<small>${groups.length} ${groups.length===1?'comisión registrada':'comisiones registradas'}</small></dd></div>
-    ${extreme('Máximo',groups[0])}
+    <div><dt>${minimumLabel}</dt><dd>${least.length}</dd></div>
+    <div><dt>Promedio de reuniones de comisiones</dt><dd>${fmt.format(stats.mean)}<small>${groups.length} ${groups.length===1?'comisión registrada':'comisiones registradas'}</small></dd></div>
+    <div><dt>${most.length===1?'Comisión que más veces se reunió':'Comisiones que más veces se reunieron'}</dt><dd>${most[0].total}<small>${most.map(group=>esc(pretty(group.name))).join(', ')}</small></dd></div>
   </dl>`;
 }
 
@@ -67,19 +67,16 @@ function comparisonSwarm(target,tip,{groups,stats,commission,selectedName},selec
     tip.textContent='No hay comisiones con convocatorias registradas en este período.';
     return;
   }
-  const width=target.clientWidth||300,margin=12;
-  const axis=globalThis.d3.scaleLinear().domain([0,Math.max(1,groups[0].total)]).nice(width<360?4:6)
+  const d3=globalThis.d3;
+  const width=target.clientWidth||300,margin=22;
+  const axis=d3.scaleLinear().domain([0,Math.max(1,groups[0].total)]).nice(width<360?4:6)
     .range([margin,width-margin]);
   const ticks=axis.ticks(width<360?4:6).filter(Number.isInteger);
   const plotted=stats.selected||!selectedName?groups:[...groups,{id:commission,name:selectedName,total:0,outside:true}];
-  const ties=new Map();
-  for(const group of plotted)ties.set(group.total,(ties.get(group.total)||0)+1);
-  const largestTie=Math.max(...ties.values());
-  const spacing=Math.max(5,Math.min(12,144/Math.max(1,largestTie-1)));
-  const radius=spacing*0.375;
-  const points=swarmLayout(plotted,axis,spacing);
-  const spread=Math.max(0,...points.map(point=>Math.abs(point.dy)));
-  const middle=spread+12, axisY=2*spread+24, height=axisY+22;
+  const radius=width<480?7:9;
+  const points=swarmLayout(plotted,axis,radius,d3);
+  const spread=Math.max(0,...points.map(point=>Math.abs(point.y)));
+  const middle=spread+radius+8, axisY=2*middle, height=axisY+22;
   const current=points.find(point=>point.id===commission);
   const describe=point=>`${pretty(point.name)} · ${countLabel(point.total)}`;
   const hint=current?describe(current):'Elegí un punto para comparar una comisión.';
@@ -90,7 +87,7 @@ function comparisonSwarm(target,tip,{groups,stats,commission,selectedName},selec
     ${ticks.map(value=>`<text x="${axis(value)}" y="${axisY+15}" text-anchor="middle">${value}</text>`).join('')}
     <line class="commission-swarm-mean" x1="${axis(stats.mean)}" x2="${axis(stats.mean)}" y1="2" y2="${axisY}"/>
     ${points.map(point=>`<circle class="commission-dot${point.outside?' outside':''}" data-commission="${esc(point.id)}"
-      cx="${point.cx}" cy="${middle+point.dy}" r="${radius}" role="button" tabindex="0"
+      cx="${point.x}" cy="${middle+point.y}" r="${radius}" role="button" tabindex="0"
       aria-pressed="${point===current}" aria-label="${esc(describe(point))}"><title>${esc(describe(point))}</title></circle>`).join('')}
   </svg>`;
   target.querySelectorAll('.commission-dot').forEach((dot,index)=>{
@@ -147,7 +144,7 @@ export async function renderCommissions(){
     const years=[...new Set(rows.filter(r=>r.fecha<=localNow().slice(0,10)).map(r=>r.fecha.slice(0,4)))].sort().reverse();
     const names=[...new Map(rows.map(r=>[r.agrupacion,r.nombre_comision])).entries()].sort((a,b)=>a[1].localeCompare(b[1],'es'));
     root.innerHTML=`<header class="commission-intro"><h2>El trabajo en comisiones</h2><p>Cuántas reuniones se convocan y qué viene en la agenda.</p></header><p class="note">Convocatorias publicadas de diputados y asesores, incluidas comisiones especiales y Labor Parlamentaria. La agenda no confirma realización ni asistencia.</p>
-      <figure class="commission-activity"><figcaption><h3>Actividad mensual de todas las comisiones</h3><p class="note">Convocatorias de diputados y asesores · todo el ciclo · último mes parcial</p></figcaption><div id="commission-activity-line"></div><details class="commission-activity-data"><summary>Ver valores mensuales</summary><div class="table-scroll"><table><thead><tr><th scope="col">Mes</th><th scope="col">Convocatorias</th></tr></thead><tbody id="commission-activity-values"></tbody></table></div></details></figure>
+      <figure class="commission-activity"><figcaption><h3>Actividad mensual de todas las comisiones</h3><p class="note">Convocatorias de diputados y asesores · todo el ciclo · último mes parcial</p></figcaption><div id="commission-activity-bars"></div><details class="commission-activity-data"><summary>Ver valores mensuales</summary><div class="table-scroll"><table><thead><tr><th scope="col">Mes</th><th scope="col">Convocatorias</th></tr></thead><tbody id="commission-activity-values"></tbody></table></div></details></figure>
       <div class="section-tools commission-filters">
         <label>Período estadístico<select id="commission-year"><option value="all">Todo el ciclo</option>${years.map(y=>`<option>${y}</option>`).join('')}</select></label>
         <label>Tipo de reunión<select id="commission-type"><option value="all">Diputados y asesores</option>${Object.entries(types).map(([id,name])=>`<option value="${id}">${name}</option>`).join('')}</select></label>
@@ -181,7 +178,7 @@ export async function renderCommissions(){
     let limit=20;
     const q=s=>root.querySelector(s);
     const totalMonths=monthly(historical(data.reuniones,{year:'all'}),'all',data.desde.slice(0,7),[data.hasta.slice(0,7),localNow().slice(0,7)].sort()[0]);
-    const line=q('#commission-activity-line');
+    const line=q('#commission-activity-bars');
     const swarm=q('#commission-swarm'),tip=q('#commission-swarm-tip');
     let comparison,swarmWidth;
     function drawSwarm(){
@@ -190,13 +187,13 @@ export async function renderCommissions(){
     }
     const observer=new ResizeObserver(entries=>{
       for(const {target} of entries){
-        if(target===line)activityLine(line,totalMonths);
+        if(target===line)activityBars(line,totalMonths);
         if(target===swarm&&comparison&&swarm.clientWidth!==swarmWidth)drawSwarm();
       }
     });
     observer.observe(line);
     observer.observe(swarm);
-    activityLine(line,totalMonths);
+    activityBars(line,totalMonths);
     q('#commission-activity-values').innerHTML=totalMonths.map(m=>`<tr><th scope="row">${esc(new Date(m.month+'-15T12:00:00').toLocaleDateString('es-AR',{month:'long',year:'numeric'}))}</th><td>${m.count}</td></tr>`).join('');
     if(years.length)q('#commission-year').value=years[0];
     q('#commission-capture').textContent=`Captura: ${new Date(data.actualizado).toLocaleString('es-AR',{timeZone:'America/Argentina/Buenos_Aires',hour12:false})}. Cobertura: ${date(data.desde)} — ${date(data.hasta)}.`;

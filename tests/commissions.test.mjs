@@ -1,4 +1,5 @@
 import test from 'node:test';
+import d3 from '../site/assets/vendor/d3.v7.min.js';
 import assert from 'node:assert/strict';
 import {eligible,historical,upcoming,ranking,comparisonStats,swarmLayout,meetingScope,monthly,localNow} from '../site/assets/commissions-model.mjs';
 const now=new Date('2026-11-06T15:00:00Z');
@@ -60,14 +61,18 @@ test('the comparison keeps the period population at zero when type or scope filt
   assert.equal(comparisonStats(groups,'98').position,null);
 });
 
-test('swarm preserves counts along x and separates nearby and tied points',()=>{
-  const groups=[6,6,5,5,5,4,4,0].map((total,id)=>({id,total}));
-  const x=count=>20+count*4;
-  const points=swarmLayout(groups,x,12);
-  points.forEach((point,index)=>{
-    assert.equal(point.cx,x(point.total));
-    for(const other of points.slice(0,index)){
-      assert.ok(Math.hypot(point.cx-other.cx,point.dy-other.dy)>=12-1e-8);
-    }
-  });
+test('force swarm keeps points near their count and separates tied and neighboring counts',()=>{
+  const groups=[...Array(14).fill(1),0,2,3,4,4,4,5,5,8].map((total,id)=>({id,total}));
+  for(const step of [4,18,40]){
+    const x=count=>22+count*step;
+    const radius=step<40?7:9;
+    const points=swarmLayout(groups,x,radius,d3);
+    assert.deepEqual(points,swarmLayout(groups,x,radius,d3));
+    points.forEach((point,index)=>{
+      assert.ok(Math.abs(point.x-x(point.total))<step/2);
+      for(const other of points.slice(0,index)){
+        assert.ok(Math.hypot(point.x-other.x,point.y-other.y)>=radius*2);
+      }
+    });
+  }
 });

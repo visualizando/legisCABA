@@ -3,11 +3,25 @@ export function localNow(now=new Date()){
   const get=t=>parts.find(p=>p.type===t).value;
   return `${get('year')}-${get('month')}-${get('day')}T${get('hour')}:${get('minute')}`;
 }
-export function eligible(rows,{type='all',commission='all'}={}){
+// La agenda publica la comisión principal. Las notas permiten identificar
+// convocatorias con un tramo conjunto, aunque no enumeran siempre a las participantes.
+const jointNotice=/(?:\ben conjunto|\bconjuntamente|\bconjunta(?:\s+(?:e informativa|de (?:diputad[oa]s|asesores)))?)\s+con\s+(?:(?:la|las)\s+)?comisi[oó]n(?:es)?\b|\bconjunta(?:\s+de\s+(?:diputad[oa]s|asesores))?\s+de\s+(?:la|las)\s+comisi[oó]n(?:es)?\b/iu;
+export function meetingScope(row){
+  const notes=(row.notas||'').replace(/<[^>]*>/g,' ').normalize('NFC');
+  if(jointNotice.test(notes))return 'joint';
+  return row.detalle_incompleto?'unknown':'single';
+}
+
+function matchesMeeting(row,{type='all',scope='all'}){
+  return (type==='all'||row.tipo_id===type)&&(scope==='all'||row.alcance===scope);
+}
+
+export function eligible(rows,{commission='all',...filters}={}){
   return rows.map(r=>{
     const named=!r.comision_id&&(/^Comisión Especial\b/i.test(r.originador||'')||r.originador==='Labor Parlamentaria');
     return {...r,agrupacion:r.comision_id||(named?`originador:${r.originador}`:''),nombre_comision:r.comision||r.originador||''};
-  }).filter(r=>r.presente&&r.agrupacion&&['1','2'].includes(r.tipo_id)&&(type==='all'||r.tipo_id===type)&&(commission==='all'||r.agrupacion===commission));
+  }).filter(r=>r.presente&&r.agrupacion&&['1','2'].includes(r.tipo_id)&&(commission==='all'||r.agrupacion===commission))
+    .map(r=>({...r,alcance:meetingScope(r)})).filter(r=>matchesMeeting(r,filters));
 }
 export function historical(rows,filters={},now=new Date()){
   const cutoff=localNow(now);
@@ -19,15 +33,55 @@ export function upcoming(rows,filters={},now=new Date()){
   return eligible(rows,filters).filter(r=>`${r.fecha}T${r.hora||'00:00'}`>=cutoff)
     .sort((a,b)=>`${a.fecha}T${a.hora}`.localeCompare(`${b.fecha}T${b.hora}`)||a.id.localeCompare(b.id));
 }
-export function ranking(rows){
+export function ranking(rows,filters={}){
   const groups=new Map();
   for(const r of rows){
     const key=r.agrupacion||r.comision_id;
-    const g=groups.get(key)||{id:key,name:r.nombre_comision||r.comision,deputies:0,advisors:0,ids:new Set()};
-    if(!g.ids.has(r.id)){g.ids.add(r.id);if(r.tipo_id==='1')g.deputies++;else g.advisors++;}
-    groups.set(key,g);
+    if(!groups.has(key)){
+      groups.set(key,{id:key,name:r.nombre_comision||r.comision,ids:new Set(),
+        scopes:{'1':{single:0,joint:0,unknown:0},'2':{single:0,joint:0,unknown:0}}});
+    }
+    const group=groups.get(key);
+    const scope=r.alcance||meetingScope(r);
+    if(group.ids.has(r.id)||!matchesMeeting({...r,alcance:scope},filters))continue;
+    group.ids.add(r.id);
+    group.scopes[r.tipo_id][scope]++;
   }
-  return [...groups.values()].map(g=>({...g,total:g.ids.size})).sort((a,b)=>b.total-a.total||a.name.localeCompare(b.name,'es'));
+  return [...groups.values()].map(({ids,scopes,...group})=>({
+    ...group,scopes,total:ids.size,
+    deputies:Object.values(scopes['1']).reduce((sum,count)=>sum+count,0),
+    advisors:Object.values(scopes['2']).reduce((sum,count)=>sum+count,0),
+  })).sort((a,b)=>b.total-a.total||a.name.localeCompare(b.name,'es'));
+}
+
+export function comparisonStats(groups,commission){
+  const selected=groups.find(group=>group.id===commission);
+  const total=groups.reduce((sum,group)=>sum+group.total,0);
+  const peerCount=groups.length-Number(Boolean(selected));
+  return {
+    selected,
+    mean:groups.length?total/groups.length:null,
+    peerMean:peerCount?(total-(selected?.total??0))/peerCount:null,
+    position:selected?1+groups.filter(group=>group.total>selected.total).length:null,
+    tied:selected?groups.filter(group=>group.total===selected.total).length>1:false,
+  };
+}
+
+export function swarmLayout(groups,x,spacing){
+  const placed=[];
+  for(const group of [...groups].reverse()){
+    const cx=x(group.total);
+    const neighbors=placed.filter(point=>Math.abs(cx-point.cx)<spacing);
+    const candidates=[0];
+    for(const point of neighbors){
+      const dy=Math.sqrt(spacing**2-(cx-point.cx)**2);
+      candidates.push(point.dy-dy,point.dy+dy);
+    }
+    candidates.sort((a,b)=>Math.abs(a)-Math.abs(b)||a-b);
+    const dy=candidates.find(y=>neighbors.every(point=>Math.hypot(cx-point.cx,y-point.dy)>=spacing-1e-8));
+    placed.push({...group,cx,dy});
+  }
+  return placed;
 }
 export function monthly(rows,year,from,to){
   const counts=new Map();

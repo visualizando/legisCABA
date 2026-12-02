@@ -1,5 +1,5 @@
 import {renderSessions} from './sessions.mjs?v=20261106';
-import {renderCommissions,renderMiniAgenda} from './commissions.mjs?v=20261106-compact';
+import {renderCommissions,renderMiniAgenda} from './commissions.mjs?v=20261202-comparacion';
 import {categories,normalize,signers,filterProjects,personStats,makeGraph,partners,filterProfileProjects} from './model.mjs?v=20261014-filtros';
 import {bindCheckboxFilter,mountTypeFilter,checkedValues} from './checkbox-filter.mjs?v=20261016-explicacion';
 import {renderVotes} from './votes.mjs?v=20261106-loading';

@@ -35,7 +35,7 @@ Se completó el rango **10/12/2023–14/10/2026**: 10.425 expedientes, incluidos
 
 ### Comisiones y próximas reuniones
 
-La sección `#comisiones` muestra convocatorias por comisión y por mes, con filtros de año, tipo (diputados/asesores) y comisión. Incluye un historial desplegable con enlaces al temario oficial. La portada y la sección incorporan una mini agenda de próximas reuniones, calculada con la hora de Buenos Aires. Si la fuente no publica próximas fechas, se muestra ese estado; una captura de más de dos días lleva aviso.
+La sección `#comisiones` muestra convocatorias por comisión y por mes, con filtros de año, tipo (diputados/asesores), modalidad y comisión. El gráfico compara las comisiones con convocatorias registradas en el período y destaca la elegida con su puesto y el promedio de las demás. Las notas de agenda permiten identificar convocatorias que incluyen un tramo conjunto. Las demás se muestran como «Sin mención de conjunta» o «Sin detalle» cuando falta el detalle diario. Incluye un historial desplegable con enlaces al temario oficial. La portada y la sección incorporan una mini agenda de próximas reuniones, calculada con la hora de Buenos Aires. Si la fuente no publica próximas fechas, se muestra ese estado; una captura de más de dos días lleva aviso.
 
 ```sh
 python tools/package_data.py unpack

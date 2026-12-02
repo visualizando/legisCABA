@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {eligible,historical,upcoming,ranking,monthly,localNow} from '../site/assets/commissions-model.mjs';
+import {eligible,historical,upcoming,ranking,comparisonStats,swarmLayout,meetingScope,monthly,localNow} from '../site/assets/commissions-model.mjs';
 const now=new Date('2026-11-06T15:00:00Z');
 const row=(id,fecha,hora='11:00',extra={})=>({id,fecha,hora,presente:true,comision_id:'50',comision:'Social',tipo_id:'1',...extra});
 test('Buenos Aires date and current-minute boundary do not double count',()=>{
@@ -32,4 +32,42 @@ test('special commissions and Labor are grouped by published name without invent
   assert.equal(result[0].comision_id,'');
   assert.equal(ranking(result).length,2);
   assert.equal(eligible(rows,{commission:'originador:Labor Parlamentaria'}).length,1);
+});
+
+test('joint calls are identified from agenda wording, including a joint segment',()=>{
+  assert.equal(meetingScope({notas:'<p>Reunión conjunta de Asesores con las <b>Comisiones</b> de Justicia y Seguridad.</p>'}),'joint');
+  assert.equal(meetingScope({notas:'Temario.<br>A continuación reunión conjunta con Comisión de Presupuesto.'}),'joint');
+  assert.equal(meetingScope({notas:'REUNION CONJUNTA DE DIPUTADOS DE LA COMISION DE LEGISLACION DEL TRABAJO.'}),'joint');
+  assert.equal(meetingScope({notas:'Proyecto de intervención conjunta entre dos programas.'}),'single');
+  assert.equal(meetingScope({notas:'',detalle_incompleto:true}),'unknown');
+});
+
+test('the comparison keeps the period population at zero when type or scope filters remove its calls',()=>{
+  const rows=[
+    row('1','2026-03-01','10:00',{notas:'En conjunto con la Comisión de Justicia'}),
+    row('2','2026-03-02','10:00',{tipo_id:'2'}),
+    row('3','2026-03-03','10:00',{comision_id:'99',comision:'Justicia',tipo_id:'2',detalle_incompleto:true}),
+    row('4','2025-03-03','10:00',{comision_id:'98',comision:'Cultura'}),
+    row('5','2026-12-01','10:00',{comision_id:'97',comision:'Salud'}),
+  ];
+  const population=historical(rows,{year:'2026'},now);
+  const groups=ranking([...population,population.at(-1)],{type:'1',scope:'joint'});
+  assert.deepEqual(groups.map(({id,total})=>[id,total]),[['50',1],['99',0]]);
+  assert.deepEqual(groups[0].scopes['1'],{single:0,joint:1,unknown:0});
+  assert.deepEqual(comparisonStats(groups,'99'),{selected:groups[1],mean:0.5,peerMean:1,position:2,tied:false});
+  assert.deepEqual(historical(rows,{year:'2026',type:'1',scope:'joint'},now).map(r=>r.id),['1']);
+  assert.equal(comparisonStats(ranking(population,{type:'2'}),'50').tied,true);
+  assert.equal(comparisonStats(groups,'98').position,null);
+});
+
+test('swarm preserves counts along x and separates nearby and tied points',()=>{
+  const groups=[6,6,5,5,5,4,4,0].map((total,id)=>({id,total}));
+  const x=count=>20+count*4;
+  const points=swarmLayout(groups,x,12);
+  points.forEach((point,index)=>{
+    assert.equal(point.cx,x(point.total));
+    for(const other of points.slice(0,index)){
+      assert.ok(Math.hypot(point.cx-other.cx,point.dy-other.dy)>=12-1e-8);
+    }
+  });
 });

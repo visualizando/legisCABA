@@ -1,4 +1,4 @@
-import {eligible,historical,upcoming,ranking,comparisonStats,swarmLayout,monthly,localNow} from './commissions-model.mjs?v=20261202-actividad';
+import {eligible,historical,upcoming,ranking,comparisonStats,swarmLayout,monthly,localNow} from './commissions-model.mjs?v=20261202-totales';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pretty=s=>s.toLocaleLowerCase('es-AR').replace(/(^|\s)\p{L}/gu,c=>c.toLocaleUpperCase('es-AR'));
 const date=s=>new Date(s+'T12:00:00').toLocaleDateString('es-AR',{day:'numeric',month:'short',year:'numeric'});
@@ -19,29 +19,43 @@ function agenda(data,filters={},limit=6){
   const stale=(Date.now()-new Date(data.actualizado).getTime())/86400000>2;
   return `${stale?'<p class="commission-stale">La captura tiene más de dos días. Consultá la agenda oficial para confirmar horarios.</p>':''}${rows.length?`<ol class="commission-agenda">${rows.slice(0,limit).map(meeting).join('')}</ol>${rows.length>limit?`<p class="note">${rows.length-limit} convocatorias más en la ${source}.</p>`:''}`:'<p>No hay próximas reuniones de diputados o asesores publicadas en la captura para esta selección.</p>'}<p class="note">Horarios de Buenos Aires. Consulta hasta el ${date(data.hasta)}. ${source}.</p>`;
 }
-function activityBars(target,months,heading){
-  const width=Math.max(280,target.clientWidth),height=132,left=28,right=12,top=8,bottom=24;
-  const peak=Math.max(1,...months.map(m=>m.count));
-  const bars=globalThis.d3.scaleBand(months.map(m=>m.month),[left,width-right]).padding(.22);
-  const x=i=>bars(months[i].month)+bars.bandwidth()/2;
+function activityBars(target,series,heading,{annual=false}={}){
+  const width=Math.max(280,target.clientWidth),height=annual?100:132,left=28,right=12,top=22,bottom=24;
+  const peak=Math.max(1,...series.map(item=>item.count));
+  const bars=globalThis.d3.scaleBand(series.map(item=>item.period),[left,width-right])
+    .paddingInner(annual ? .64 : .22).paddingOuter(annual ? .8 : .1);
+  const x=item=>bars(item.period)+bars.bandwidth()/2;
   const y=n=>height-bottom-n/peak*(height-top-bottom);
-  const label=m=>new Date(m+'-15T12:00:00').toLocaleDateString('es-AR',{month:'short',year:'numeric'});
-  const ticks=months.map((m,i)=>i===0||i===months.length-1||(m.month.endsWith('-01')&&i>3&&i<months.length-4)?i:-1).filter(i=>i>=0);
-  const visibleTicks=width<500?ticks.filter((i,j)=>j===0||j===ticks.length-1||months[i].month==='2025-01'):ticks;
-  const description=months.map(m=>`${label(m.month)}: ${m.count}`).join('; ');
-  target.innerHTML=`<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(heading)}"><title>${esc(description)}</title>
-    <defs><pattern id="commission-activity-unknown" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="4" fill="var(--ink)"/></pattern></defs>
+  const label=period=>annual?period:new Date(period+'-15T12:00:00').toLocaleDateString('es-AR',{month:'short',year:'numeric'});
+  const ticks=series.filter((item,i)=>annual||i===0||i===series.length-1||
+    (item.period.endsWith('-01')&&i>3&&i<series.length-4&&(width>=500||i%24<12)));
+  const maxima=new Map();
+  for(const item of series){
+    const year=item.period.slice(0,4);
+    if(item.count>(maxima.get(year)?.count??0))maxima.set(year,item);
+  }
+  const totals=annual?series:[...maxima.values()];
+  const patternId=`${target.id}-unknown`;
+  const description=series.map(item=>`${label(item.period)}: ${item.count}`).join('; ');
+  target.innerHTML=`<svg viewBox="0 0 ${width} ${height}" height="${height}" role="img" aria-label="${esc(heading)}" aria-description="${esc(description)}">
+    <defs><pattern id="${patternId}" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="4" fill="var(--ink)"/></pattern></defs>
     <path d="M${left},${y(0)}H${width-right}" stroke="var(--line)" fill="none"/>
-    <text x="${left-7}" y="${y(peak)+4}" text-anchor="end">${peak}</text><text x="${left-7}" y="${y(0)+3}" text-anchor="end">0</text>
-    ${months.map(m=>{
+    <text x="${left-7}" y="${y(0)+3}" text-anchor="end">0</text>
+    ${series.map(item=>{
       let base=0;
-      return Object.entries(m.scopes).map(([scope,count])=>{
+      return Object.entries(item.scopes).map(([scope,count])=>{
         const bottom=y(base);
         base+=count;
-        return count?`<rect x="${bars(m.month)}" y="${y(base)}" width="${bars.bandwidth()}" height="${bottom-y(base)}" data-scope="${scope}"><title>${esc(label(m.month))} · ${scopes[scope]}: ${count}</title></rect>`:'';
+        const pattern=scope==='unknown'?` style="fill:url(#${patternId})"`:'';
+        return count?`<rect x="${bars(item.period)}" y="${y(base)}" width="${bars.bandwidth()}" height="${bottom-y(base)}" data-scope="${scope}"${pattern}><title>${esc(label(item.period))} · ${scopes[scope]}: ${count}</title></rect>`:'';
       }).join('');
     }).join('')}
-    ${visibleTicks.map(i=>`<text x="${x(i)}" y="${height-4}" text-anchor="${i===0?'start':i===months.length-1?'end':'middle'}">${esc(i===0||i===months.length-1?label(months[i].month):months[i].month.slice(0,4))}</text>`).join('')}</svg>`;
+    ${totals.map(item=>`<text class="commission-activity-total" x="${x(item)}" y="${y(item.count)-5}" text-anchor="middle">${item.count}</text>`).join('')}
+    ${ticks.map((item,i)=>{
+      const edge=!annual&&(i===0||i===ticks.length-1);
+      const anchor=!edge?'middle':i===0?'start':'end';
+      return `<text x="${x(item)}" y="${height-4}" text-anchor="${anchor}">${esc(edge?label(item.period):item.period.slice(0,4))}</text>`;
+    }).join('')}</svg>`;
 }
 
 function comparisonMetrics(groups,stats){
@@ -152,7 +166,7 @@ export async function renderCommissions(){
     const years=[...new Set(rows.filter(r=>r.fecha<=localNow().slice(0,10)).map(r=>r.fecha.slice(0,4)))].sort().reverse();
     const names=[...new Map(rows.map(r=>[r.agrupacion,r.nombre_comision])).entries()].sort((a,b)=>a[1].localeCompare(b[1],'es'));
     root.innerHTML=`<header class="commission-intro"><h2>El trabajo en comisiones</h2><p>Cuántas reuniones se convocan y qué viene en la agenda.</p></header><p class="note">Convocatorias publicadas de diputados y asesores, incluidas comisiones especiales y Labor Parlamentaria. La agenda no confirma realización ni asistencia.</p>
-      <figure class="commission-activity"><figcaption><h3 id="commission-activity-title"></h3><p class="note">Convocatorias de diputados y asesores · todo el ciclo · último mes parcial</p></figcaption><div id="commission-activity-bars"></div><ul class="commission-activity-key" id="commission-activity-key"></ul><details class="commission-activity-data"><summary>Ver valores mensuales</summary><div class="table-scroll"><table><thead><tr><th scope="col">Mes</th><th scope="col">Total</th><th scope="col">Sin mención de conjunta</th><th scope="col">Conjuntas</th><th scope="col" id="commission-activity-unknown-heading">Sin detalle</th></tr></thead><tbody id="commission-activity-values"></tbody></table></div></details></figure>
+      <figure class="commission-activity"><figcaption><h3 id="commission-activity-title"></h3><p class="note">Convocatorias de diputados y asesores · todo el ciclo · primer y último año parciales</p></figcaption><div id="commission-activity-bars"></div><ul class="commission-activity-key" id="commission-activity-key"></ul><details class="commission-activity-data"><summary>Ver valores mensuales</summary><div class="table-scroll"><table><thead><tr><th scope="col">Mes</th><th scope="col">Total</th><th scope="col">Sin mención de conjunta</th><th scope="col">Conjuntas</th><th scope="col" id="commission-activity-unknown-heading">Sin detalle</th></tr></thead><tbody id="commission-activity-values"></tbody></table></div></details><h3 class="commission-annual-title">Convocatorias por año</h3><div id="commission-activity-years"></div></figure>
       <div class="section-tools commission-filters">
         <label>Período estadístico<select id="commission-year"><option value="all">Todo el ciclo</option>${years.map(y=>`<option>${y}</option>`).join('')}</select></label>
         <label>Tipo de reunión<select id="commission-type"><option value="all">Diputados y asesores</option>${Object.entries(types).map(([id,name])=>`<option value="${id}">${name}</option>`).join('')}</select></label>
@@ -187,7 +201,8 @@ export async function renderCommissions(){
     const q=s=>root.querySelector(s);
     const activityStart=data.desde.slice(0,7);
     const activity=q('#commission-activity-bars');
-    let activityMonths,activityHeading,activityCommission;
+    const activityYears=q('#commission-activity-years');
+    let activityMonths,annualSeries,activityHeading,annualHeading,activityCommission;
     function drawActivity(commission,selectedName,now){
       if(commission===activityCommission)return;
       activityCommission=commission;
@@ -200,7 +215,19 @@ export async function renderCommissions(){
       q('#commission-activity-key').innerHTML=shownScopes.map(scope=>`<li data-scope="${scope}">${scopes[scope]}</li>`).join('');
       q('#commission-activity-unknown-heading').hidden=!hasUnknown;
       q('#commission-activity-values').innerHTML=activityMonths.map(m=>`<tr><th scope="row">${esc(new Date(m.month+'-15T12:00:00').toLocaleDateString('es-AR',{month:'long',year:'numeric'}))}</th><td>${m.count}</td>${shownScopes.map(scope=>`<td>${m.scopes[scope]}</td>`).join('')}</tr>`).join('');
+      const byYear=new Map();
+      for(const month of activityMonths){
+        const period=month.month.slice(0,4);
+        if(!byYear.has(period))byYear.set(period,{period,count:0,scopes:{single:0,joint:0,unknown:0}});
+        const year=byYear.get(period);
+        year.count+=month.count;
+        for(const scope of Object.keys(scopes))year.scopes[scope]+=month.scopes[scope];
+      }
+      annualSeries=[...byYear.values()];
+      annualHeading=selectedName?`Convocatorias por año · ${pretty(selectedName)}`:'Convocatorias por año';
+      activityMonths=activityMonths.map(month=>({...month,period:month.month}));
       activityBars(activity,activityMonths,activityHeading);
+      activityBars(activityYears,annualSeries,annualHeading,{annual:true});
     }
     const swarm=q('#commission-swarm'),tip=q('#commission-swarm-tip');
     let comparison,swarmWidth;
@@ -211,10 +238,12 @@ export async function renderCommissions(){
     const observer=new ResizeObserver(entries=>{
       for(const {target} of entries){
         if(target===activity&&activityMonths)activityBars(activity,activityMonths,activityHeading);
+        if(target===activityYears&&annualSeries)activityBars(activityYears,annualSeries,annualHeading,{annual:true});
         if(target===swarm&&comparison&&swarm.clientWidth!==swarmWidth)drawSwarm();
       }
     });
     observer.observe(activity);
+    observer.observe(activityYears);
     observer.observe(swarm);
     if(years.length)q('#commission-year').value=years[0];
     q('#commission-capture').textContent=`Captura: ${new Date(data.actualizado).toLocaleString('es-AR',{timeZone:'America/Argentina/Buenos_Aires',hour12:false})}. Cobertura: ${date(data.desde)} — ${date(data.hasta)}.`;

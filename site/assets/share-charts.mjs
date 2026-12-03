@@ -1,4 +1,5 @@
-import {chartPng} from './chart-image.mjs';
+import {chartPng} from './chart-image.mjs?v=20261203-beeswarm';
+import {commissionPresident} from './commissions.mjs?v=20261203-beeswarm';
 
 const charts={
   'type-chart':['Proyectos por tipo','Proyectos únicos según el tipo de iniciativa.'],
@@ -42,6 +43,16 @@ function metadata(target){
   if(target.id==='sessions-cumulative')selects.push('#session-highlight');
   if(target.id==='network')selects=['#edge-min','#edge-mode'];
   for(const select of selects)subtitle+=' · '+document.querySelector(select).selectedOptions[0].textContent;
+  if(target.id==='commission-swarm'){
+    const name=read('#commission-selected strong');
+    if(name){
+      const summary=read('#commission-selected p');
+      const id=document.querySelector('#commission-name').value;
+      const caption=commissionPresident(id).catch(()=> '').then(president=>
+        [name,summary,president?`Presidencia: ${president}`:''].filter(Boolean));
+      return {title,subtitle,caption};
+    }
+  }
   return {title,subtitle,extras:legend?[document.querySelector(legend)]:[]};
 }
 

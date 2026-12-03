@@ -56,7 +56,7 @@ function lines(ctx,value,width){
   return result;
 }
 
-export async function chartPng(element,{title,subtitle,footer='LegisCABA',extras=[],url=location.href}){
+export async function chartPng(element,{title,subtitle,footer='LegisCABA',extras=[],caption=[],url=location.href}){
   const date=new Intl.DateTimeFormat('es-AR',{dateStyle:'long',timeZone:'America/Argentina/Buenos_Aires'}).format(new Date());
   const svg=element instanceof SVGSVGElement?element:element.querySelector(':scope > svg');
   const graphic=svg?await captureSvg(svg):await captureHtml(element);
@@ -80,10 +80,20 @@ export async function chartPng(element,{title,subtitle,footer='LegisCABA',extras
     if(extra.clientWidth&&extra.clientHeight)legends.push(await captureHtml(extra));
   }
   const heights=legends.map(image=>Math.min(90,image.height*width/image.width));
-  const available=bottom-y-heights.reduce((a,b)=>a+b+10,0);
+  const captionBlocks=(await caption).map((value,index)=>{
+    const font=index===0?'bold 30px Arial':'26px Arial';
+    ctx.font=font;
+    return {value,font,height:lines(ctx,value,width).length*34};
+  });
+  const captionHeight=captionBlocks.length?16+captionBlocks.reduce((sum,item)=>sum+item.height,0):0;
+  const available=bottom-y-captionHeight-heights.reduce((a,b)=>a+b+10,0);
   const scale=Math.min(width/graphic.width,available/graphic.height);
   ctx.drawImage(graphic,pad+(width-graphic.width*scale)/2,y+(available-graphic.height*scale)/2,graphic.width*scale,graphic.height*scale);
   y+=available;
+  if(captionBlocks.length){
+    y+=16;
+    captionBlocks.forEach(({value,font})=>block(value,font,34));
+  }
   legends.forEach((image,i)=>{const h=heights[i];ctx.drawImage(image,pad,y,image.width*h/image.height,h);y+=h+10;});
   y=bottom+20;
   block(footerText,'22px Arial',28);

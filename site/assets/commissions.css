@@ -20,18 +20,21 @@
 .commission-metrics dt {font-size:11px;font-weight:700;color:var(--muted)}
 .commission-metrics dd {margin:3px 0 0;font:30px/1.1 Georgia,'Times New Roman',serif}
 .commission-metrics small {display:block;margin-top:4px;font:11px/1.4 Arial,Helvetica,sans-serif;overflow-wrap:anywhere}
-.commission-swarm {margin:0}
+.commission-swarm {margin:0;max-width:600px}
 .commission-swarm figcaption {display:flex;justify-content:space-between;gap:8px;font-size:11px}
 .commission-mean-key {display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .commission-mean-key::before {content:"";height:12px;border-left:1px dashed var(--muted)}
 .commission-swarm svg {display:block;width:100%;height:auto}
-.commission-swarm svg text {font-size:10px;fill:var(--muted)}
+.commission-swarm svg text:not(.commission-dot-count) {font-size:10px;fill:var(--muted)}
 .commission-swarm-axis {stroke:var(--line)}
 .commission-swarm-mean {stroke:var(--muted);stroke-dasharray:3 3}
 .commission-dot {fill:#667570;stroke:var(--paper);stroke-width:1px;cursor:pointer}
 .commission-dot[aria-pressed="true"] {fill:var(--accent);stroke:var(--accent);stroke-width:2px}
 .commission-dot.outside {fill:var(--paper)}
 .commission-dot:is(:hover,:focus-visible) {stroke:var(--focus);stroke-width:2px;outline:none}
+.commission-dot-count {fill:#fff;font-weight:700;font-size:8px;pointer-events:none}
+.commission-dot-count[font-size] {font-size:7px}
+.commission-dot-count.outside {fill:var(--ink)}
 #commission-swarm-tip {min-height:2.8em;font-size:11px}
 .commission-selected {border-left:2px solid var(--accent);padding:6px 10px;margin:6px 0 12px;font-size:13px}
 .commission-selected p {font-size:12px;color:var(--muted);margin-top:3px}

@@ -11,6 +11,18 @@ async function load(){
   if(!request)request=fetch('data/comisiones.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('Agenda no disponible');return r.json();}).catch(e=>{request=null;throw e;});
   return request;
 }
+function loadRosters(){
+  rosterRequest??=fetch('data/composicion-comisiones.json',{cache:'no-cache'}).then(response=>{
+    if(!response.ok)throw Error('Composición no disponible');
+    return response.json();
+  }).catch(error=>{rosterRequest=null;throw error;});
+  return rosterRequest;
+}
+export async function commissionPresident(id){
+  if(!/^\d+$/.test(id))return '';
+  const {comisiones}=await loadRosters();
+  return comisiones[id]?.integrantes.find(member=>/^president[ea]$/i.test(member.cargo))?.nombre||'';
+}
 const types={'1':'Diputados','2':'Asesores'};
 const scopes={single:'Sin mención de conjunta',joint:'Conjuntas',unknown:'Sin detalle'};
 const scopeLabel={single:scopes.single,joint:'Conjunta',unknown:scopes.unknown};
@@ -133,7 +145,9 @@ function comparisonSwarm(target,tip,{groups,stats,commission,selectedName},selec
     <line class="commission-swarm-mean" x1="${axis(stats.mean)}" x2="${axis(stats.mean)}" y1="2" y2="${axisY}"/>
     ${points.map(point=>`<circle class="commission-dot${point.outside?' outside':''}" data-commission="${esc(point.id)}"
       cx="${point.x}" cy="${middle+point.y}" r="${radius}" role="button" tabindex="0"
-      aria-pressed="${point===current}" aria-label="${esc(describe(point))}"><title>${esc(describe(point))}</title></circle>`).join('')}
+      aria-pressed="${point===current}" aria-label="${esc(describe(point))}"><title>${esc(describe(point))}</title></circle>
+      <text class="commission-dot-count${point.outside?' outside':''}" x="${point.x}" y="${middle+point.y}"
+        text-anchor="middle" dominant-baseline="central" aria-hidden="true"${point.total>=100?' font-size="7"':''}>${point.total}</text>`).join('')}
   </svg>`;
   target.querySelectorAll('.commission-dot').forEach((dot,index)=>{
     const point=points[index];
@@ -243,11 +257,7 @@ export async function renderCommissions(){
       }
       target.innerHTML=`<h3 id="commission-profile-title">${esc(pretty(name))}</h3><p class="note" role="status">Cargando composición…</p>`;
       try{
-        rosterRequest??=fetch('data/composicion-comisiones.json',{cache:'no-cache'}).then(response=>{
-          if(!response.ok)throw Error('Composición no disponible');
-          return response.json();
-        }).catch(error=>{rosterRequest=null;throw error;});
-        const data=await rosterRequest;
+        const data=await loadRosters();
         if(commission===profileCommission)target.innerHTML=commissionProfile(name,data.comisiones[commission],data.captura);
       }catch{
         if(commission===profileCommission){

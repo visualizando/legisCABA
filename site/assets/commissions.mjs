@@ -21,20 +21,15 @@ function agenda(data,filters={},limit=6){
   return `${stale?'<p class="commission-stale">La captura tiene más de dos días. Consultá la agenda oficial para confirmar horarios.</p>':''}${rows.length?`<ol class="commission-agenda">${rows.slice(0,limit).map(meeting).join('')}</ol>${rows.length>limit?`<p class="note">${rows.length-limit} convocatorias más en la ${source}.</p>`:''}`:'<p>No hay próximas reuniones de diputados o asesores publicadas en la captura para esta selección.</p>'}<p class="note">Horarios de Buenos Aires. Consulta hasta el ${date(data.hasta)}. ${source}.</p>`;
 }
 function activityBars(target,series,heading,{annual=false,reference}={}){
-  const width=Math.max(240,target.clientWidth),height=annual?88:132,left=annual?8:28,right=annual?8:12,top=22,bottom=24;
+  const width=Math.max(annual?150:240,target.clientWidth),height=annual?88:160,left=annual?8:28,right=annual?8:12,top=30,bottom=24;
   const peak=Math.max(1,...(reference||series).map(item=>item.count));
   const bars=globalThis.d3.scaleBand(series.map(item=>item.period),[left,width-right])
-    .paddingInner(annual ? .48 : .22).paddingOuter(.1);
+    .paddingInner(annual ? .55 : .22).paddingOuter(.1);
   const x=item=>bars(item.period)+bars.bandwidth()/2;
   const y=n=>height-bottom-n/peak*(height-top-bottom);
   const label=period=>annual?period:new Date(period+'-15T12:00:00').toLocaleDateString('es-AR',{month:'short',year:'numeric'});
   const years=globalThis.d3.groups(series,item=>item.period.slice(0,4));
-  const maxima=new Map();
-  for(const item of series){
-    const year=item.period.slice(0,4);
-    if(item.count>(maxima.get(year)?.count??0))maxima.set(year,item);
-  }
-  const totals=annual?series:[...maxima.values()];
+  const stagger=!annual&&bars.step()<15;
   const patternId=`${target.id}-unknown`;
   const description=series.map((item,i)=>`${label(item.period)}: ${item.count}${reference?` de ${reference[i].count} en todas las comisiones`:''}`).join('; ');
   target.innerHTML=`<svg viewBox="0 0 ${width} ${height}" height="${height}" role="img" aria-label="${esc(heading)}" aria-description="${esc(description)}">
@@ -55,7 +50,11 @@ function activityBars(target,series,heading,{annual=false,reference}={}){
         return count?`<rect x="${bars(item.period)}" y="${y(base)}" width="${bars.bandwidth()}" height="${bottom-y(base)}" data-scope="${scope}"${pattern}><title>${esc(label(item.period))} · ${scopes[scope]}: ${count}</title></rect>`:'';
       }).join('');
     }).join('')}
-    ${totals.map(item=>`<text class="commission-activity-total" x="${x(item)}" y="${y(item.count)-5}" text-anchor="middle">${item.count}</text>`).join('')}
+    ${series.map((item,index)=>{
+      if(!annual&&!item.count)return '';
+      const offset=stagger&&index%2?11:0;
+      return `<text class="commission-activity-total" x="${x(item)}" y="${y(item.count)-5-offset}" text-anchor="middle">${item.count}</text>`;
+    }).join('')}
     ${years.map(([year,items])=>`<text x="${(x(items[0])+x(items.at(-1)))/2}" y="${height-4}" text-anchor="middle">${year}</text>`).join('')}</svg>`;
 }
 
@@ -175,8 +174,10 @@ export async function renderCommissions(){
       <figure class="commission-activity"><figcaption><h3 id="commission-activity-title"></h3><p class="note">Convocatorias de diputados y asesores · todo el ciclo · primer y último año parciales</p></figcaption><div id="commission-activity-bars"></div><ul class="commission-activity-key" id="commission-activity-key"></ul><h3 id="commission-annual-title">Convocatorias por año</h3><div id="commission-activity-years"></div></figure>
       <div class="section-tools commission-filters">
         <label>Período estadístico<select id="commission-year"><option value="all">Todo el ciclo</option>${years.map(y=>`<option>${y}</option>`).join('')}</select></label>
-        <label>Tipo de reunión<select id="commission-type"><option value="all">Diputados y asesores</option>${Object.entries(types).map(([id,name])=>`<option value="${id}">${name}</option>`).join('')}</select></label>
-        <fieldset id="commission-scope"><legend>Modalidad</legend>
+        <fieldset class="commission-checkboxes" id="commission-type"><legend>Tipo de reunión</legend>
+          <div>${Object.entries(types).map(([id,name])=>`<label><input type="checkbox" value="${id}" checked> ${name}</label>`).join('')}</div>
+        </fieldset>
+        <fieldset class="commission-checkboxes" id="commission-scope"><legend>Modalidad</legend>
           <div>${Object.entries(scopes).map(([id,name])=>`<label><input type="checkbox" value="${id}" checked> ${name}</label>`).join('')}</div>
         </fieldset>
         <label>Comisión<select id="commission-name"><option value="all">Todas las comisiones</option>${names.map(([id,n])=>`<option value="${esc(id)}">${esc(pretty(n))}</option>`).join('')}</select></label>
@@ -264,7 +265,8 @@ export async function renderCommissions(){
       focusTarget.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
     }
     function draw(){
-      const filters={year:q('#commission-year').value,type:q('#commission-type').value,
+      const selectedTypes=checkedValues(q('#commission-type'));
+      const filters={year:q('#commission-year').value,type:selectedTypes.length===1?selectedTypes[0]:'all',
         scope:checkedValues(q('#commission-scope')),commission:q('#commission-name').value};
       const now=new Date();
       const population=historical(data.reuniones,{year:filters.year},now);
@@ -287,14 +289,15 @@ export async function renderCommissions(){
     }
     const resetAndDraw=()=>{limit=20;draw();};
     root.querySelectorAll('select').forEach(select=>select.addEventListener('change',resetAndDraw));
-    const scopeFilter=q('#commission-scope');
-    bindCheckboxFilter(scopeFilter,()=>{
-      const checked=checkedValues(scopeFilter);
-      for(const input of scopeFilter.querySelectorAll('input')){
-        input.disabled=checked.length===1&&input.checked;
-      }
-      resetAndDraw();
-    });
+    for(const field of root.querySelectorAll('.commission-checkboxes')){
+      bindCheckboxFilter(field,()=>{
+        const checked=checkedValues(field);
+        for(const input of field.querySelectorAll('input')){
+          input.disabled=checked.length===1&&input.checked;
+        }
+        resetAndDraw();
+      });
+    }
     q('#commission-ranking').addEventListener('click',event=>{
       const button=event.target.closest('button[data-commission]');
       if(button)selectCommission(button.dataset.commission,event.currentTarget);

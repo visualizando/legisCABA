@@ -34,7 +34,7 @@
   <link rel="stylesheet" href="assets/commissions.css?v=20261203-beeswarm">
   <script defer src="assets/vendor/d3.v7.min.js"></script>
   <script type="module" src="assets/share-charts.mjs?v=20261203-beeswarm"></script>
-  <script type="module" src="assets/app.mjs?v=20261203-beeswarm"></script>
+  <script type="module" src="assets/app.mjs?v=20261203-acerca"></script>
 </head>
 <body>
 <a class="skip" href="#contenido">Saltar al contenido</a>
@@ -43,7 +43,7 @@
   <div class="masthead-note">Monitoreo de la legislatura<br><span>de la Ciudad de Buenos Aires</span></div>
   <span class="edition">Ciclo iniciado el 10.12.2023</span>
 </header>
-<div class="navline"><nav class="wrap" aria-label="Secciones"><a href="#inicio" aria-current="page">Inicio</a><a href="#panorama">Panorama</a><a href="#legisladores">Legisladores</a><a href="#proyectos">Proyectos</a><a href="#red">Red de legisladores</a><a href="#votaciones">Oficialómetro</a><a href="#comisiones">Comisiones</a><a href="#sesiones">Sesiones</a><a href="#metodologia">Metodología</a></nav></div>
+<div class="navline"><nav class="wrap" aria-label="Secciones"><a href="#inicio" aria-current="page">Inicio</a><a href="#panorama">Panorama</a><a href="#legisladores">Legisladores</a><a href="#proyectos">Proyectos</a><a href="#red">Red de legisladores</a><a href="#votaciones">Oficialómetro</a><a href="#comisiones">Comisiones</a><a href="#sesiones">Sesiones</a><a href="#metodologia">Acerca de</a></nav></div>
 <main id="contenido" class="wrap" tabindex="-1">
   <section id="view-inicio" class="view landing" aria-labelledby="landing-title">
     <header class="landing-intro">
@@ -185,6 +185,16 @@
     </section>
 
     <section id="view-metodologia" class="view reading" hidden>
+      <h2>Para qué hice LegisCABA</h2>
+      <p>LegisCABA es un proyecto independiente que hice para que sea más fácil seguir el trabajo de la Legislatura porteña. Podés buscar a tus legisladores, ver qué proyectos presentan, cómo votan y qué temas se discuten en comisión.</p>
+      <p>Espero que a alguien le sirva todo esto, especialmente como herramienta para hacer lobby. Porque si los millonarios, las empresas y los partidos pueden hacer lobby, nosotros también.</p>
+      <p><strong>Busquen a sus legisladores, persíganlos, reclámenles, háganlos laburar.</strong></p>
+      <h2>Comentarios y apoyo</h2>
+      <p>Si encontrás un error, tenés una idea o usaste el sitio para hacer un reclamo, contame. Podés abrir un <a href="https://github.com/visualizando/legisCABA/issues" target="_blank" rel="noopener">issue en GitHub ↗</a> o escribirme en <a href="https://twitter.com/rusosnith" target="_blank" rel="noopener">Twitter (@rusosnith) ↗</a>.</p>
+      <p>Si te sirve el proyecto y querés bancarlo, podés invitarme un café.</p>
+      <a href="https://cafecito.app/descuentito" rel="noopener" target="_blank">
+      <img srcset="https://cdn.cafecito.app/imgs/buttons/button_2.png 1x, https://cdn.cafecito.app/imgs/buttons/button_2_2x.png 2x, https://cdn.cafecito.app/imgs/buttons/button_2_3.75x.png 3.75x" src="https://cdn.cafecito.app/imgs/buttons/button_2.png" alt="Invitame un café en cafecito.app">
+      </a>
       <h2>Cobertura</h2><p id="coverage-note"></p><p>Proyectos de ley, resolución y declaración. Se cuentan expedientes únicos; las fichas separan autorías y coautorías. El año corresponde a la presentación, no al número de expediente.</p>
       <h2>Informes*</h2><p>Resoluciones identificadas por el inicio del sumario. Clasificación automática, sujeta a errores. El detalle conserva el tipo oficial.</p>
       <h2>Sanción y sesión</h2><p>Sanción: indicador oficial del expediente; puede ser inicial y no acredita vigencia. Sesión: presencia en asuntos considerados, no debate individual. La falta de registro no descarta tratamiento.</p>
@@ -194,7 +204,7 @@
     </section>
   </div>
 </main>
-<footer class="wrap"><div class="footer-identity"><a class="brand small" href="#inicio">¿En qué anda LegisCABA?</a><p>Monitoreo de la legislatura de la Ciudad de Buenos Aires</p><p>Diseñado por <strong>Andrés Snitcofsky</strong></p><p><a href="https://visualizando.ar/" target="_blank" rel="noopener">visualizando.ar ↗</a> · <a href="https://twitter.com/rusosnith" target="_blank" rel="noopener">Twitter (@rusosnith) ↗</a></p></div><div class="footer-source">Fuente: Legislatura de la Ciudad de Buenos Aires<br><span id="date-range"></span><br><span id="updated"></span></div><div class="footer-links"><a class="action-link" href="https://github.com/visualizando/legisCABA" target="_blank" rel="noopener">GitHub ↗</a><a class="action-link" href="#metodologia">Metodología ↗</a>
+<footer class="wrap"><div class="footer-identity"><a class="brand small" href="#inicio">¿En qué anda LegisCABA?</a><p>Monitoreo de la legislatura de la Ciudad de Buenos Aires</p><p>Diseñado por <strong>Andrés Snitcofsky</strong></p><p><a href="https://visualizando.ar/" target="_blank" rel="noopener">visualizando.ar ↗</a> · <a href="https://twitter.com/rusosnith" target="_blank" rel="noopener">Twitter (@rusosnith) ↗</a></p></div><div class="footer-source">Fuente: Legislatura de la Ciudad de Buenos Aires<br><span id="date-range"></span><br><span id="updated"></span></div><div class="footer-links"><a class="action-link" href="https://github.com/visualizando/legisCABA" target="_blank" rel="noopener">GitHub ↗</a><a class="action-link" href="#metodologia">Acerca de ↗</a>
   <a href="https://cafecito.app/descuentito" rel="noopener" target="_blank">
     <img srcset="https://cdn.cafecito.app/imgs/buttons/button_2.png 1x, https://cdn.cafecito.app/imgs/buttons/button_2_2x.png 2x, https://cdn.cafecito.app/imgs/buttons/button_2_3.75x.png 3.75x" src="https://cdn.cafecito.app/imgs/buttons/button_2.png" alt="Invitame un café en cafecito.app">
   </a></div></footer>

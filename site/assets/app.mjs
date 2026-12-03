@@ -38,7 +38,7 @@ const viewCopy = {
   comisiones:['','Comisiones',''],
   sesiones:['','Monitor de sesiones',''],
   ficha:['','Ficha',''],
-  metodologia:['','Metodología',''],
+  metodologia:['','Acerca de',''],
 };
 
 function metric(value,label,sub=''){
@@ -329,7 +329,7 @@ function render(){
   $('.filters').hidden=atlasVisible||['inicio','metodologia','legisladores','red','votaciones','comisiones','sesiones'].includes(route);
   const activeLabel=$('#active-only').closest('label');(route==='legisladores'?$('#people-filters'):$('#global-filters')).append(activeLabel);document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='view-'+route);
   document.querySelectorAll('nav a').forEach(a=>{if(a.hash==='#'+(route==='ficha'?'legisladores':route))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
-  document.title=['inicio','panorama'].includes(route)?'LegisCABA — Monitor parlamentario':`${route==='red'?'Red de coautorías':route==='metodologia'?'Cómo leer los datos':route[0].toUpperCase()+route.slice(1)} — LegisCABA`;
+  document.title=['inicio','panorama'].includes(route)?'LegisCABA — Monitor parlamentario':`${route==='red'?'Red de coautorías':route==='metodologia'?'Acerca de':route[0].toUpperCase()+route.slice(1)} — LegisCABA`;
   if(route==='panorama')renderOverview();if(route==='legisladores')renderPeople();if(route==='ficha')renderProfile();if(route==='proyectos'){if(atlasVisible)renderAtlas($('#project-atlas'),peopleById);else renderAllProjects();}if(route==='red')renderNetwork();
   if(route==='votaciones')renderVotes(dataset);
   if(route==='comisiones')renderCommissions();

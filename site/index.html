@@ -33,7 +33,8 @@
   <link rel="stylesheet" href="assets/sessions.css?v=20261106">
   <link rel="stylesheet" href="assets/commissions.css?v=20261203-filtros">
   <script defer src="assets/vendor/d3.v7.min.js"></script>
-  <script type="module" src="assets/app.mjs?v=20261203-filtros"></script>
+  <script type="module" src="assets/share-charts.mjs"></script>
+  <script type="module" src="assets/app.mjs?v=20261203-atlas"></script>
 </head>
 <body>
 <a class="skip" href="#contenido">Saltar al contenido</a>
@@ -156,7 +157,7 @@
           <div class="votes-person-control"><label for="votes-person">Agregar legislador</label><div class="votes-person-input"><input type="search" id="votes-person" placeholder="Buscar por nombre o apellido" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="votes-person-options"><button type="button" id="votes-person-clear" aria-label="Quitar legislador del gráfico" hidden>×</button></div><ul id="votes-person-options" role="listbox" aria-label="Legisladores encontrados" hidden></ul></div>
         </div>
         <div id="votes-trend" class="votes-trend" tabindex="0" role="region" aria-label="Oficialómetro anual, desplazable horizontalmente en pantallas pequeñas"></div>
-        <div class="votes-image-tools"><button type="button" id="votes-copy">Copiar imagen</button><button type="button" id="votes-download">Bajar imagen</button><p id="votes-image-status" class="votes-status" role="status"></p></div>
+        <div class="votes-image-tools"><button type="button" id="votes-copy">Copiar imagen</button><button type="button" id="votes-download">compartir</button><p id="votes-image-status" class="votes-status" role="status"></p></div>
         <div id="votes-years" class="sr-only"></div>
         <details class="votes-method" id="votes-methodology"><summary>Metodología</summary>
           <p>“Agrupar por espacio político” reúne FPV/Unidad Ciudadana, Bloque Peronista, Sindical Peronista, Corriente Nacional de la Militancia, Frente Renovador y FdT/UP/Fuerza por Buenos Aires en “Bloques peronistas”; FIT, PTS, Izquierda Socialista, PO, MST y Autodeterminación y Libertad en “Bloques de izquierda”. El Partido Socialista se muestra separado. La tasa se recalcula con los votos individuales de todo el conjunto, contando una sola vez a cada persona aunque cambie de bloque. Al desactivar la opción se muestran los bloques originales. Los nombres históricos se conservan en el detalle de cada votación.</p>

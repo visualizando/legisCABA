@@ -10,3 +10,5 @@
   .navline nav {gap:0 20px}
   .navline a {display:flex;align-items:center;min-height:44px;padding-block:8px}
 }
+[data-share-tools]{display:flex;align-items:center;gap:.6rem;margin:.4rem 0;font-size:.8rem}[data-share-tools] button{font-size:.8rem;padding:.3rem .7rem;border-radius:4px}[data-share-tools] span{color:var(--muted)}
+.person-card{position:relative}.person-card-link{text-decoration:none}.person-card-link::after{content:"";position:absolute;inset:0}.person-card [data-share-tools]{position:relative;z-index:1;width:fit-content;flex-wrap:wrap}.person-card [data-share-tools] button{font-size:.7rem}

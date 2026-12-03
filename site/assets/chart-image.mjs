@@ -1,30 +1,92 @@
-// Resolve CSS on a detached SVG copy, then rasterize without external assets.
-export async function chartPng(svg,{title,subtitle,footer,background='#f8f7f3'}){
-  const clone=svg.cloneNode(true),originals=[svg,...svg.querySelectorAll('*')],copies=[clone,...clone.querySelectorAll('*')];
-  const properties=['fill','stroke','stroke-width','stroke-dasharray','stroke-opacity','fill-opacity','font-family','font-size','font-weight','paint-order','text-anchor','dominant-baseline','display','visibility'];
-  originals.forEach((node,i)=>{const style=getComputedStyle(node);for(const property of properties)copies[i].style.setProperty(property,style.getPropertyValue(property));});
-  clone.querySelectorAll('[data-export-ignore]').forEach(node=>node.remove());
-  clone.querySelectorAll('.vote-line-group,.vote-endpoint').forEach(node=>node.style.opacity='1');
-  const ns='http://www.w3.org/2000/svg',width=svg.viewBox.baseVal.width,height=svg.viewBox.baseVal.height;
-  const output=document.createElementNS(ns,'svg');output.setAttribute('xmlns',ns);output.setAttribute('width',width);output.setAttribute('height',height+150);
-  const rect=document.createElementNS(ns,'rect');rect.setAttribute('width','100%');rect.setAttribute('height','100%');rect.setAttribute('fill',background);output.append(rect);
-  function text(value,x,y,size,weight='400'){
-    const label=document.createElementNS(ns,'text');label.setAttribute('x',x);label.setAttribute('y',y);label.setAttribute('font-family','Arial, sans-serif');label.setAttribute('font-size',size);label.setAttribute('font-weight',weight);label.setAttribute('fill','#263c35');label.textContent=value;output.append(label);
+const paper='#fffdf4';
+let captureLibrary;
+
+async function captureHtml(element){
+  if(!captureLibrary){
+    captureLibrary=new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      script.src=new URL('./vendor/html2canvas.min.js',import.meta.url);
+      script.onload=()=>resolve(window.html2canvas);
+      script.onerror=()=>{captureLibrary=null;script.remove();reject(new Error('Captura no disponible'));};
+      document.head.append(script);
+    });
   }
-  text(title,20,32,22,'700');
-  // Wrap context so long selections never run outside the exported image.
-  const words=subtitle.split(' ');let line='',row=0;const limit=Math.floor((width-40)/7);
-  for(const word of words){if((line+' '+word).length>limit){text(line,20,57+row*17,12);line='';row++;}line+=(line?' ':'')+word;}
-  if(line)text(line,20,57+row*17,12);
-  clone.setAttribute('width',width);clone.setAttribute('height',height);
-  clone.setAttribute('y',85+Math.max(0,row-1)*17);output.append(clone);
-  const totalHeight=height+150+Math.max(0,row-1)*17;output.setAttribute('height',totalHeight);
-  text(footer,20,totalHeight-24,11);
-  const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(output)],{type:'image/svg+xml;charset=utf-8'}));
+  const capture=await captureLibrary;
+  return capture(element,{backgroundColor:paper,scale:Math.min(2,1440/element.clientWidth),logging:false,
+    ignoreElements:node=>node.matches('[data-share-tools], [data-export-ignore]') || (node.matches('.view,.person-card,.table-scroll') && !node.contains(element) && !element.contains(node))});
+}
+
+async function captureSvg(svg){
+  const copy=svg.cloneNode(true);
+  const nodes=[svg,...svg.querySelectorAll('*')],copies=[copy,...copy.querySelectorAll('*')];
+  const properties='color fill stroke stroke-width stroke-dasharray stroke-linecap stroke-linejoin opacity stroke-opacity fill-opacity font-family font-size font-weight text-anchor dominant-baseline paint-order display visibility letter-spacing'.split(' ');
+  nodes.forEach((node,i)=>{
+    const style=getComputedStyle(node);
+    for(const key of properties){
+      const value=style.getPropertyValue(key).replace(/url\(["']?[^#)]*#([^)"']+)["']?\)/g,'url(#$1)');
+      copies[i].style.setProperty(key,value);
+    }
+  });
+  copy.querySelectorAll('[data-export-ignore]').forEach(node=>node.remove());
+  copy.querySelectorAll('.vote-line-group,.vote-endpoint').forEach(node=>node.style.opacity='1');
+  const box=svg.viewBox.baseVal;
+  copy.setAttribute('width',box.width);
+  copy.setAttribute('height',box.height);
+  copy.style.backgroundColor=getComputedStyle(svg).backgroundColor;
+  const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)],{type:'image/svg+xml;charset=utf-8'}));
   try{
-    const image=new Image();image.src=url;await image.decode();
-    const canvas=document.createElement('canvas');canvas.width=width*2;canvas.height=totalHeight*2;
-    canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
-    return await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('No se pudo generar el PNG')),'image/png'));
+    const image=new Image();image.src=url;await image.decode();return image;
   }finally{URL.revokeObjectURL(url);}
+}
+
+function lines(ctx,value,width){
+  const result=[];
+  let line='';
+  for(const word of value.trim().split(/\s+/)){
+    const next=line?line+' '+word:word;
+    if(ctx.measureText(next).width<=width){line=next;continue;}
+    if(line)result.push(line);
+    line='';
+    for(const ch of word){
+      if(ctx.measureText(line+ch).width>width){result.push(line);line='';}
+      line+=ch;
+    }
+  }
+  if(line)result.push(line);
+  return result;
+}
+
+export async function chartPng(element,{title,subtitle,footer='LegisCABA',extras=[],url=location.href}){
+  const date=new Intl.DateTimeFormat('es-AR',{dateStyle:'long',timeZone:'America/Argentina/Buenos_Aires'}).format(new Date());
+  const svg=element instanceof SVGSVGElement?element:element.querySelector(':scope > svg');
+  const graphic=svg?await captureSvg(svg):await captureHtml(element);
+  const canvas=document.createElement('canvas');
+  canvas.width=1440;canvas.height=graphic.height>graphic.width?1800:1080;
+  const ctx=canvas.getContext('2d'),pad=56,width=canvas.width-pad*2;
+  ctx.fillStyle=paper;ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle='#203a33';
+  let y=pad;
+  function block(value,font,leading){
+    ctx.font=font;ctx.textBaseline='top';
+    for(const line of lines(ctx,value,width)){ctx.fillText(line,pad,y);y+=leading;}
+  }
+  block(title,'bold 46px Arial',54);
+  y+=8;block(subtitle,'27px Arial',34);y+=28;
+  ctx.font='22px Arial';
+  const footerText=footer+' · Generado el '+date;
+  const bottom=canvas.height-pad-28*(lines(ctx,url,width).length+lines(ctx,footerText,width).length)-20;
+  const legends=[];
+  for(const extra of extras.filter(Boolean)){
+    if(extra.clientWidth&&extra.clientHeight)legends.push(await captureHtml(extra));
+  }
+  const heights=legends.map(image=>Math.min(90,image.height*width/image.width));
+  const available=bottom-y-heights.reduce((a,b)=>a+b+10,0);
+  const scale=Math.min(width/graphic.width,available/graphic.height);
+  ctx.drawImage(graphic,pad+(width-graphic.width*scale)/2,y+(available-graphic.height*scale)/2,graphic.width*scale,graphic.height*scale);
+  y+=available;
+  legends.forEach((image,i)=>{const h=heights[i];ctx.drawImage(image,pad,y,image.width*h/image.height,h);y+=h+10;});
+  y=bottom+20;
+  block(footerText,'22px Arial',28);
+  block(url,'22px Arial',28);
+  return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('No se pudo generar el PNG')),'image/png'));
 }

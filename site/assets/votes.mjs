@@ -1,7 +1,7 @@
 import {compareOfficialism,filterBallots,annualSeries,personAnnualSeries,visibleBlockSeries,expandVoteTypes,groupPoliticalFamilies} from './votes-model.mjs?v=20261016-explicacion';
 import {mountTypeFilter,checkedValues} from './checkbox-filter.mjs?v=20261016-explicacion';
 import {personAutocomplete} from './person-autocomplete.mjs?v=20261016-explicacion';
-import {chartPng} from './chart-image.mjs?v=20261016-explicacion';
+import {chartPng} from './chart-image.mjs';
 import {categories,normalize} from './model.mjs';
 import {skeletonMarkup} from './loading.mjs';
 const $=s=>document.querySelector(s);
@@ -9,7 +9,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const fmt=n=>new Intl.NumberFormat('es-AR').format(n);
 const percent=n=>n===null?'Sin votos':new Intl.NumberFormat('es-AR',{style:'percent',maximumFractionDigits:1}).format(n);
 const voteTypes=[{id:'ley',label:'Proyectos de Ley'},{id:'informes',label:'Pedidos de informes'},{id:'declaracion',label:'Declaraciones'},{id:'otros',label:'Otros'}];
-let data,loading=false,page=0,currentIds,personId='',autocomplete,chartSeries=[],imagePromise=null,resizeTimer;
+let data,loading=false,page=0,currentIds,personId='',autocomplete,chartSeries=[],resizeTimer;
 const size=20;
 const measure=()=>$('#votes-measure input:checked').value;
 const measureName=()=>measure()==='contested'?'Con disidencias':'Coincidencia general';
@@ -77,7 +77,7 @@ function render(){
 }
 function pointDetail(p){return p.blocks?`${fmt(p.matches)} coincidencias de ${fmt(p.total)} registros · ${p.blocks.join(' / ')}`:`${fmt(p.people)} ${p.people===1?'legislador':'legisladores'} · ${fmt(p.total)} registros`;}
 function drawTrend(series){
-  imagePromise=null;$('#votes-image-status').textContent='';
+  $('#votes-image-status').textContent='';
   const root=d3.select('#votes-trend');root.selectAll('*').remove();
   const selected=series.filter(s=>s.points.length);
   $('#votes-copy').disabled=$('#votes-download').disabled=!selected.length;
@@ -154,10 +154,8 @@ function renderAccessibleTable(series){
   $('#votes-years').innerHTML=`<table><caption>${esc(measureName())} · datos del gráfico</caption><thead><tr><th>Bloque o persona</th><th>Año</th><th>Coincidencia</th><th>Registros</th></tr></thead><tbody>${series.flatMap(s=>s.points.map(p=>`<tr><th scope="row">${esc(s.name)}</th><td>${p.year}</td><td>${percent(p.rate)}</td><td>${fmt(p.total)}</td></tr>`)).join('')}</tbody></table>`;
 }
 function pngForChart(){
-  if(!imagePromise){
-    const context=[$('#votes-year').selectedOptions[0].textContent,checkedValues('#votes-types').map(id=>voteTypes.find(t=>t.id===id).label).join(', '),$('#votes-active').checked?'Solo legisladores actuales':'Todos los legisladores',$('#votes-grouped').checked?'Agrupado por espacio político':'Bloques originales',personId?data.legisladores[personId]:null].filter(Boolean).join(' · ');
-    imagePromise=chartPng($('#votes-trend svg'),{title:`El oficialómetro · ${measureName()}`,subtitle:context,footer:'LegisCABA · Fuente: Legislatura CABA · Idea original: Andy Tow · visualizando.github.io/legisCABA'}).catch(error=>{imagePromise=null;throw error;});
-  }return imagePromise;
+  const context=[$('#votes-year').selectedOptions[0].textContent,checkedValues('#votes-types').map(id=>voteTypes.find(t=>t.id===id).label).join(', '),$('#votes-active').checked?'Solo legisladores actuales':'Todos los legisladores',$('#votes-grouped').checked?'Agrupado por espacio político':'Bloques originales',personId?data.legisladores[personId]:null].filter(Boolean).join(' · ');
+  return chartPng($('#votes-trend svg'),{title:`El oficialómetro · ${measureName()}`,subtitle:context,footer:'LegisCABA · Fuente: Legislatura CABA · Idea original: Andy Tow'});
 }
 async function exportImage(copy){
   const button=$(copy?'#votes-copy':'#votes-download');button.disabled=true;$('#votes-image-status').textContent='Generando PNG…';
@@ -171,7 +169,7 @@ async function exportImage(copy){
       link.href=url;link.download=`oficialometro-${measure()}-${$('#votes-year').value}.png`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
       $('#votes-image-status').textContent='Imagen PNG descargada.';
     }
-  }catch(error){$('#votes-image-status').textContent=copy?'No se pudo copiar la imagen. Usá “Bajar imagen”.':'No se pudo generar la imagen. Volvé a intentarlo.';}finally{button.disabled=false;}
+  }catch(error){$('#votes-image-status').textContent=copy?'No se pudo copiar la imagen. Usá “compartir”.':'No se pudo generar la imagen. Volvé a intentarlo.';}finally{button.disabled=false;}
 }
 function rankMeasure(row,label){
   return `<div class="vote-measure"><div class="vote-rank-label"><span>${label}</span><strong>${row?percent(row.rate):'Sin votos comparables'}</strong></div><div class="vote-track" aria-hidden="true">${row?`<i style="width:${row.rate*100}%;background:${color(row.id)}"></i>`:''}</div><p>${row?`${fmt(row.people)} ${row.people===1?'legislador':'legisladores'} · ${fmt(row.ballots)} votaciones · ${fmt(row.total)} registros · ${fmt(row.nonvotes)} “no votó”`:'Sin registros para calcular esta medida con los filtros seleccionados.'}</p></div>`;

@@ -79,6 +79,22 @@
 .commission-checkboxes input:focus-visible {outline:2px solid var(--focus);outline-offset:3px}
 .commission-checkboxes label:has(input:disabled) {cursor:default}
 .commission-swarm:has(#commission-swarm:empty) figcaption {display:none}
+.commission-profile {
+  margin-block:18px 24px;
+  padding:16px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-block-start:3px solid var(--ley);
+}
+.commission-profile-heading {display:flex;align-items:start;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;margin-bottom:8px}
+.commission-profile-heading h3 {font:24px/1.15 Georgia,serif;margin:2px 0 0}
+.commission-authorities {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:12px;margin:14px 0}
+.commission-authorities > div {border-inline-start:2px solid var(--line);padding-inline-start:10px}
+.commission-authorities dt,.commission-authorities small {font-size:11px;color:var(--muted)}
+.commission-authorities dd {margin:4px 0 0;font-size:14px;font-weight:700}
+.commission-authorities small {display:block;margin-top:3px;font-weight:400}
+.commission-profile summary {width:fit-content;min-height:32px;padding-block:6px;cursor:pointer;font-size:13px}
+.commission-profile table :is(th,td) {padding:8px;font-size:12px}
 
 .section-tools.commission-filters {
   display:grid;

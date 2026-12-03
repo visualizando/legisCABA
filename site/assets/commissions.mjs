@@ -4,7 +4,9 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const pretty=s=>s.toLocaleLowerCase('es-AR').replace(/(^|\s)\p{L}/gu,c=>c.toLocaleUpperCase('es-AR'));
 const date=s=>new Date(s+'T12:00:00').toLocaleDateString('es-AR',{day:'numeric',month:'short',year:'numeric'});
 const source='<a href="https://parlamentaria.legislatura.gob.ar/pages/calendar.aspx" target="_blank" rel="noopener">Agenda oficial ↗</a>';
+const officialPeople='https://parlamentaria.legislatura.gob.ar/pages/legislador.aspx?id=';
 let request;
+let rosterRequest;
 async function load(){
   if(!request)request=fetch('data/comisiones.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('Agenda no disponible');return r.json();}).catch(e=>{request=null;throw e;});
   return request;
@@ -81,6 +83,22 @@ function selectedSummary(groups,stats,selectedName){
   const meanText=peerMean===null?'':` El resto promedió ${fmt.format(peerMean)}.`;
   return `<div class="commission-selected"><strong>${esc(pretty(selectedName))}</strong>
     <p>${countLabel(count)}. ${positionText}${meanText}</p></div>`;
+}
+
+function commissionProfile(name,roster,capture,emptyMessage='La composición de esta comisión no está disponible en la captura oficial.'){
+  const members=roster?.integrantes||[];
+  const authorities=members.filter(member=>member.cargo!=='Vocal');
+  const person=member=>`<a href="${officialPeople}${encodeURIComponent(member.id)}" target="_blank" rel="noopener">${esc(member.nombre)}</a>`;
+  return `<div class="commission-profile-heading">
+    <div><p class="note">Ficha de comisión</p><h3 id="commission-profile-title">${esc(pretty(name))}</h3></div>
+    ${roster?`<a class="action-link" href="${esc(roster.fuente)}" target="_blank" rel="noopener">Ficha oficial ↗</a>`:''}
+  </div>
+  ${members.length?`<p class="note">${members.length} integrantes · Composición publicada al ${esc(date(capture))}</p>
+    ${authorities.length?`<dl class="commission-authorities">${authorities.map(member=>`<div><dt>${esc(member.cargo)}</dt><dd>${person(member)}${member.bloque?`<small>${esc(member.bloque)}</small>`:''}</dd></div>`).join('')}</dl>`:''}
+    <details><summary>Ver los ${members.length} integrantes</summary>
+      <div class="table-scroll"><table><thead><tr><th scope="col">Integrante</th><th scope="col">Cargo</th><th scope="col">Bloque</th><th scope="col">Desde</th></tr></thead>
+      <tbody>${members.map(member=>`<tr><th scope="row">${person(member)}</th><td>${esc(member.cargo)}</td><td>${esc(member.bloque||'—')}</td><td>${esc(member.desde)}</td></tr>`).join('')}</tbody></table></div>
+    </details>`:`<p class="note">${emptyMessage}</p>`}`;
 }
 
 function comparisonSwarm(target,tip,{groups,stats,commission,selectedName},selectCommission){
@@ -183,6 +201,7 @@ export async function renderCommissions(){
         </fieldset>
       </div>
       <p class="note" id="commission-capture"></p><p class="sr-only" role="status" id="commission-status"></p>
+      <section class="commission-profile" id="commission-profile" aria-labelledby="commission-profile-title" hidden></section>
       <div class="commission-layout">
         <section class="commission-comparison" aria-labelledby="commission-ranking-title">
           <h3 id="commission-ranking-title">Convocatorias por comisión</h3>
@@ -208,6 +227,28 @@ export async function renderCommissions(){
       <details class="commission-method"><summary>Cómo leer estos datos</summary><p>La carga comienza el ${date(data.desde)}. Las estadísticas incluyen convocatorias hasta la hora actual de Buenos Aires. Se excluyen actos protocolares, audiencias y actividades sin comisión identificada. Las comisiones especiales y Labor Parlamentaria sin ID de comisión se agrupan por el nombre publicado del originador.</p><p>Cada convocatoria cuenta una vez por ID, para la comisión principal publicada. Una convocatoria se marca como conjunta si sus notas indican que incluye un tramo con otra comisión. La categoría «Sin mención de conjunta» aproxima las exclusivas y «Sin detalle» indica que faltó el detalle diario para clasificarla.</p><p>La comparación incluye las comisiones con al menos una convocatoria de cualquier tipo en el período elegido. Pueden quedar en cero al filtrar por tipo o modalidad. Al elegir una comisión, su puesto usa los mismos filtros y el promedio del resto la excluye. Los meses sin convocatorias registradas se muestran en cero dentro del período cubierto. El año en curso es parcial. Los nombres corresponden a cada publicación y no prueban continuidad institucional entre períodos.</p><p>Un detalle diario está vacío en la primera carga. Su convocatoria se conserva desde el calendario mensual. El historial de cambios empieza con la primera captura. Se conservan versiones y observaciones en SQLite. Los registros que dejaron de aparecer en un rango actualizado se conservan en la base y quedan fuera de estas estadísticas.</p><p>Los temarios completos están enlazados en cada convocatoria. ${source}.</p></details>`;
     let limit=20;
     const q=s=>root.querySelector(s);
+    let profileCommission;
+    async function drawProfile(commission,name){
+      if(commission===profileCommission)return;
+      profileCommission=commission;
+      const target=q('#commission-profile');
+      target.hidden=!name;
+      if(!name)return;
+      target.innerHTML=`<h3 id="commission-profile-title">${esc(pretty(name))}</h3><p class="note" role="status">Cargando composición…</p>`;
+      try{
+        rosterRequest??=fetch('data/composicion-comisiones.json',{cache:'no-cache'}).then(response=>{
+          if(!response.ok)throw Error('Composición no disponible');
+          return response.json();
+        }).catch(error=>{rosterRequest=null;throw error;});
+        const data=await rosterRequest;
+        if(commission===profileCommission)target.innerHTML=commissionProfile(name,data.comisiones[commission],data.captura);
+      }catch{
+        if(commission===profileCommission){
+          target.innerHTML=commissionProfile(name,null,null,'No se pudo cargar la composición.');
+          profileCommission=undefined;
+        }
+      }
+    }
     const activityStart=data.desde.slice(0,7);
     const activity=q('#commission-activity-bars');
     const activityYears=q('#commission-activity-years');
@@ -274,6 +315,7 @@ export async function renderCommissions(){
       const past=historical(data.reuniones,filters,now);
       const stats=comparisonStats(groups,filters.commission);
       const selectedName=stats.selected?.name||names.find(([id])=>id===filters.commission)?.[1];
+      drawProfile(filters.commission,selectedName);
       drawActivity(filters.commission,selectedName,now);
       comparison={groups,stats,commission:filters.commission,selectedName};
       q('#commission-metrics').innerHTML=comparisonMetrics(groups,stats);

@@ -1,0 +1,2551 @@
+{
+  "captura": "2026-12-03",
+  "comisiones": {
+    "36": {
+      "fuente": "https://parlamentaria.legislatura.gob.ar/pages/comisiones_composicion.aspx?idCom=36",
+      "integrantes": [
+        {
+          "id": "30932",
+          "nombre": "Nicolás Pakgojz",
+          "cargo": "Presidente",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30946",
+          "nombre": "Laura Alonso",
+          "cargo": "Vicepresidente 1",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30917",
+          "nombre": "Graciana Peñafort",
+          "cargo": "Vicepresidente 2",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30921",
+          "nombre": "María Del Pilar Ramírez",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30931",
+          "nombre": "Solana Pelayo",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30936",
+          "nombre": "Claudia Negri",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30938",
+          "nombre": "Federico Mochi",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30943",
+          "nombre": "Francisco Caporiccio",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30944",
+          "nombre": "Silvia Lospennato",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30716",
+          "nombre": "Claudia Neira",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30742",
+          "nombre": "María Graciela Ocaña",
+          "cargo": "Vocal",
+          "bloque": "Confianza y Desarrollo",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30858",
+          "nombre": "Manuela Thourte",
+          "cargo": "Vocal",
+          "bloque": "Ciudadanos Unidos / UCR",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30880",
+          "nombre": "Emmanuel Ferrario",
+          "cargo": "Vocal",
+          "bloque": "Confianza y Desarrollo",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30887",
+          "nombre": "Darío Hugo Nieto",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30912",
+          "nombre": "Aldana Belén Crucitta",
+          "cargo": "Vocal",
+          "bloque": "Ciudadanos Unidos / UCR",
+          "desde": "25/3/2026"
+        }
+      ]
+    },
+    "37": {
+      "fuente": "https://parlamentaria.legislatura.gob.ar/pages/comisiones_composicion.aspx?idCom=37",
+      "integrantes": [
+        {
+          "id": "30906",
+          "nombre": "Patricia Inés Glize",
+          "cargo": "Presidente",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30941",
+          "nombre": "Alejandro Salvatierra",
+          "cargo": "Vicepresidente 1",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30951",
+          "nombre": "Marcelo Gregorio Ernst",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30910",
+          "nombre": "Silvia Imas",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30911",
+          "nombre": "Francisco Loupias",
+          "cargo": "Vocal",
+          "bloque": "Ciudadanos Unidos / UCR",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30892",
+          "nombre": "Juan Pablo Modarelli",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30905",
+          "nombre": "Sergio Hernán Siciliano",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        }
+      ]
+    },
+    "38": {
+      "fuente": "https://parlamentaria.legislatura.gob.ar/pages/comisiones_composicion.aspx?idCom=38",
+      "integrantes": [
+        {
+          "id": "30923",
+          "nombre": "Sandra Mónica Rey",
+          "cargo": "Presidente",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30892",
+          "nombre": "Juan Pablo Modarelli",
+          "cargo": "Vicepresidente 1",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30948",
+          "nombre": "Guadalupe Tagliaferri",
+          "cargo": "Vicepresidente 2",
+          "bloque": "Confianza y Desarrollo",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30680",
+          "nombre": "Juan Pablo Arenaza",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30814",
+          "nombre": "Guillermo Suárez",
+          "cargo": "Vocal",
+          "bloque": "Ciudadanos Unidos / UCR",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30905",
+          "nombre": "Sergio Hernán Siciliano",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30906",
+          "nombre": "Patricia Inés Glize",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30907",
+          "nombre": "Sebastián Nagata",
+          "cargo": "Vocal",
+          "bloque": "Confianza y Desarrollo",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30910",
+          "nombre": "Silvia Imas",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30915",
+          "nombre": "Alejandro Omar Grillo",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30941",
+          "nombre": "Alejandro Salvatierra",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30942",
+          "nombre": "Bárbara Rossen",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30947",
+          "nombre": "Rocío Figueroa",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        }
+      ]
+    },
+    "39": {
+      "fuente": "https://parlamentaria.legislatura.gob.ar/pages/comisiones_composicion.aspx?idCom=39",
+      "integrantes": [
+        {
+          "id": "30823",
+          "nombre": "Leandro Santoro",
+          "cargo": "Presidente",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30814",
+          "nombre": "Guillermo Suárez",
+          "cargo": "Vicepresidente 1",
+          "bloque": "Ciudadanos Unidos / UCR",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30680",
+          "nombre": "Juan Pablo Arenaza",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30853",
+          "nombre": "Matías Damián López",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30896",
+          "nombre": "Berenice Iañez",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30898",
+          "nombre": "Lucía Montenegro",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30905",
+          "nombre": "Sergio Hernán Siciliano",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        }
+      ]
+    },
+    "40": {
+      "fuente": "https://parlamentaria.legislatura.gob.ar/pages/comisiones_composicion.aspx?idCom=40",
+      "integrantes": [
+        {
+          "id": "30918",
+          "nombre": "Andrés La Blunda",
+          "cargo": "Presidente",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30911",
+          "nombre": "Francisco Loupias",
+          "cargo": "Vicepresidente 1",
+          "bloque": "Ciudadanos Unidos / UCR",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30917",
+          "nombre": "Graciana Peñafort",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30878",
+          "nombre": "Amanda Martín",
+          "cargo": "Vocal",
+          "bloque": "Frente de Izquierda de los Trabajadores / PO",
+          "desde": "25/6/2026"
+        },
+        {
+          "id": "30910",
+          "nombre": "Silvia Imas",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30919",
+          "nombre": "Delfina Velázquez",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30922",
+          "nombre": "Edgardo Nestor Alifraco",
+          "cargo": "Vocal",
+          "bloque": "Confianza y Desarrollo",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30941",
+          "nombre": "Alejandro Salvatierra",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30944",
+          "nombre": "Silvia Lospennato",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30946",
+          "nombre": "Laura Alonso",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30949",
+          "nombre": "Vanina Biasi",
+          "cargo": "Vocal",
+          "bloque": "Frente de Izquierda de los Trabajadores / PO",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30951",
+          "nombre": "Marcelo Gregorio Ernst",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30952",
+          "nombre": "Waldo Wolff",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        }
+      ]
+    },
+    "41": {
+      "fuente": "https://parlamentaria.legislatura.gob.ar/pages/comisiones_composicion.aspx?idCom=41",
+      "integrantes": [
+        {
+          "id": "30910",
+          "nombre": "Silvia Imas",
+          "cargo": "Presidente",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30943",
+          "nombre": "Francisco Caporiccio",
+          "cargo": "Vicepresidente 1",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30913",
+          "nombre": "Pablo Alejandro Donati",
+          "cargo": "Vicepresidente 2",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30914",
+          "nombre": "Matías Lammens",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30915",
+          "nombre": "Alejandro Omar Grillo",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30931",
+          "nombre": "Solana Pelayo",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "22/4/2026"
+        },
+        {
+          "id": "30932",
+          "nombre": "Nicolás Pakgojz",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30942",
+          "nombre": "Bárbara Rossen",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30912",
+          "nombre": "Aldana Belén Crucitta",
+          "cargo": "Vocal",
+          "bloque": "Ciudadanos Unidos / UCR",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30896",
+          "nombre": "Berenice Iañez",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30906",
+          "nombre": "Patricia Inés Glize",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30909",
+          "nombre": "Ignacio José Parera",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30950",
+          "nombre": "Horacio Rodríguez Larreta",
+          "cargo": "Vocal",
+          "bloque": "Confianza y Desarrollo",
+          "desde": "25/3/2026"
+        }
+      ]
+    },
+    "42": {
+      "fuente": "https://parlamentaria.legislatura.gob.ar/pages/comisiones_composicion.aspx?idCom=42",
+      "integrantes": [
+        {
+          "id": "30899",
+          "nombre": "Rebeca Fleitas",
+          "cargo": "Presidente",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30814",
+          "nombre": "Guillermo Suárez",
+          "cargo": "Vicepresidente 1",
+          "bloque": "Ciudadanos Unidos / UCR",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30919",
+          "nombre": "Delfina Velázquez",
+          "cargo": "Vicepresidente 2",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30922",
+          "nombre": "Edgardo Nestor Alifraco",
+          "cargo": "Vocal",
+          "bloque": "Confianza y Desarrollo",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30933",
+          "nombre": "Andrea Freguia",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30944",
+          "nombre": "Silvia Lospennato",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30952",
+          "nombre": "Waldo Wolff",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30907",
+          "nombre": "Sebastián Nagata",
+          "cargo": "Vocal",
+          "bloque": "Confianza y Desarrollo",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30913",
+          "nombre": "Pablo Alejandro Donati",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30916",
+          "nombre": "Victoria Freire",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30918",
+          "nombre": "Andrés La Blunda",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30823",
+          "nombre": "Leandro Santoro",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30898",
+          "nombre": "Lucía Montenegro",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        }
+      ]
+    },
+    "43": {
+      "fuente": "https://parlamentaria.legislatura.gob.ar/pages/comisiones_composicion.aspx?idCom=43",
+      "integrantes": [
+        {
+          "id": "30915",
+          "nombre": "Alejandro Omar Grillo",
+          "cargo": "Presidente",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30853",
+          "nombre": "Matías Damián López",
+          "cargo": "Vicepresidente 1",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30923",
+          "nombre": "Sandra Mónica Rey",
+          "cargo": "Vicepresidente 2",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30933",
+          "nombre": "Andrea Freguia",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30935",
+          "nombre": "Juan Ignacio Fernández",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30939",
+          "nombre": "Andrea Mariana González",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30942",
+          "nombre": "Bárbara Rossen",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30908",
+          "nombre": "María Fernanda Mollard",
+          "cargo": "Vocal",
+          "bloque": "Ciudadanos Unidos / UCR",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30847",
+          "nombre": "Eugenio Casielles",
+          "cargo": "Vocal",
+          "bloque": "Transformación",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30848",
+          "nombre": "Juan Facundo Del Gaiso",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30919",
+          "nombre": "Delfina Velázquez",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        }
+      ]
+    },
+    "44": {
+      "fuente": "https://parlamentaria.legislatura.gob.ar/pages/comisiones_composicion.aspx?idCom=44",
+      "integrantes": [
+        {
+          "id": "30844",
+          "nombre": "María Bielli",
+          "cargo": "Presidente",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30886",
+          "nombre": "Marina Kienast",
+          "cargo": "Vicepresidente 1",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30905",
+          "nombre": "Sergio Hernán Siciliano",
+          "cargo": "Vicepresidente 2",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30911",
+          "nombre": "Francisco Loupias",
+          "cargo": "Vocal",
+          "bloque": "Ciudadanos Unidos / UCR",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30916",
+          "nombre": "Victoria Freire",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30922",
+          "nombre": "Edgardo Nestor Alifraco",
+          "cargo": "Vocal",
+          "bloque": "Confianza y Desarrollo",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30931",
+          "nombre": "Solana Pelayo",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30935",
+          "nombre": "Juan Ignacio Fernández",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30936",
+          "nombre": "Claudia Negri",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30938",
+          "nombre": "Federico Mochi",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30946",
+          "nombre": "Laura Alonso",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30947",
+          "nombre": "Rocío Figueroa",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30948",
+          "nombre": "Guadalupe Tagliaferri",
+          "cargo": "Vocal",
+          "bloque": "Confianza y Desarrollo",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30878",
+          "nombre": "Amanda Martín",
+          "cargo": "Vocal",
+          "bloque": "Frente de Izquierda de los Trabajadores / PO",
+          "desde": "18/8/2026"
+        },
+        {
+          "id": "30814",
+          "nombre": "Guillermo Suárez",
+          "cargo": "Vocal",
+          "bloque": "Ciudadanos Unidos / UCR",
+          "desde": "25/3/2026"
+        }
+      ]
+    },
+    "45": {
+      "fuente": "https://parlamentaria.legislatura.gob.ar/pages/comisiones_composicion.aspx?idCom=45",
+      "integrantes": [
+        {
+          "id": "30931",
+          "nombre": "Solana Pelayo",
+          "cargo": "Presidente",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30938",
+          "nombre": "Federico Mochi",
+          "cargo": "Vicepresidente 1",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30859",
+          "nombre": "Gimena Villafruela",
+          "cargo": "Vicepresidente 2",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30892",
+          "nombre": "Juan Pablo Modarelli",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30912",
+          "nombre": "Aldana Belén Crucitta",
+          "cargo": "Vocal",
+          "bloque": "Ciudadanos Unidos / UCR",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30917",
+          "nombre": "Graciana Peñafort",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30921",
+          "nombre": "María Del Pilar Ramírez",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30934",
+          "nombre": "Diego Vartabedian",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30716",
+          "nombre": "Claudia Neira",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30841",
+          "nombre": "Matías Barroetaveña",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30946",
+          "nombre": "Laura Alonso",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30947",
+          "nombre": "Rocío Figueroa",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30948",
+          "nombre": "Guadalupe Tagliaferri",
+          "cargo": "Vocal",
+          "bloque": "Confianza y Desarrollo",
+          "desde": "25/3/2026"
+        }
+      ]
+    },
+    "47": {
+      "fuente": "https://parlamentaria.legislatura.gob.ar/pages/comisiones_composicion.aspx?idCom=47",
+      "integrantes": [
+        {
+          "id": "30919",
+          "nombre": "Delfina Velázquez",
+          "cargo": "Presidente",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30948",
+          "nombre": "Guadalupe Tagliaferri",
+          "cargo": "Vicepresidente 1",
+          "bloque": "Confianza y Desarrollo",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30944",
+          "nombre": "Silvia Lospennato",
+          "cargo": "Vicepresidente 2",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30946",
+          "nombre": "Laura Alonso",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30933",
+          "nombre": "Andrea Freguia",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30847",
+          "nombre": "Eugenio Casielles",
+          "cargo": "Vocal",
+          "bloque": "Transformación",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30878",
+          "nombre": "Amanda Martín",
+          "cargo": "Vocal",
+          "bloque": "Frente de Izquierda de los Trabajadores / PO",
+          "desde": "25/6/2026"
+        },
+        {
+          "id": "30906",
+          "nombre": "Patricia Inés Glize",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30908",
+          "nombre": "María Fernanda Mollard",
+          "cargo": "Vocal",
+          "bloque": "Ciudadanos Unidos / UCR",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30912",
+          "nombre": "Aldana Belén Crucitta",
+          "cargo": "Vocal",
+          "bloque": "Ciudadanos Unidos / UCR",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30916",
+          "nombre": "Victoria Freire",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30917",
+          "nombre": "Graciana Peñafort",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30949",
+          "nombre": "Vanina Biasi",
+          "cargo": "Vocal",
+          "bloque": "Frente de Izquierda de los Trabajadores / PO",
+          "desde": "25/3/2026"
+        }
+      ]
+    },
+    "48": {
+      "fuente": "https://parlamentaria.legislatura.gob.ar/pages/comisiones_composicion.aspx?idCom=48",
+      "integrantes": [
+        {
+          "id": "30900",
+          "nombre": "Leonardo Saifert",
+          "cargo": "Presidente",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30946",
+          "nombre": "Laura Alonso",
+          "cargo": "Vicepresidente 1",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30896",
+          "nombre": "Berenice Iañez",
+          "cargo": "Vicepresidente 2",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30950",
+          "nombre": "Horacio Rodríguez Larreta",
+          "cargo": "Vocal",
+          "bloque": "Confianza y Desarrollo",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30951",
+          "nombre": "Marcelo Gregorio Ernst",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "22/4/2026"
+        },
+        {
+          "id": "30906",
+          "nombre": "Patricia Inés Glize",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30908",
+          "nombre": "María Fernanda Mollard",
+          "cargo": "Vocal",
+          "bloque": "Ciudadanos Unidos / UCR",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30909",
+          "nombre": "Ignacio José Parera",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "22/4/2026"
+        },
+        {
+          "id": "30932",
+          "nombre": "Nicolás Pakgojz",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30943",
+          "nombre": "Francisco Caporiccio",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30561",
+          "nombre": "Claudio Américo Ferreño",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30716",
+          "nombre": "Claudia Neira",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30823",
+          "nombre": "Leandro Santoro",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30858",
+          "nombre": "Manuela Thourte",
+          "cargo": "Vocal",
+          "bloque": "Ciudadanos Unidos / UCR",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30880",
+          "nombre": "Emmanuel Ferrario",
+          "cargo": "Vocal",
+          "bloque": "Confianza y Desarrollo",
+          "desde": "25/3/2026"
+        }
+      ]
+    },
+    "49": {
+      "fuente": "https://parlamentaria.legislatura.gob.ar/pages/comisiones_composicion.aspx?idCom=49",
+      "integrantes": [
+        {
+          "id": "30922",
+          "nombre": "Edgardo Nestor Alifraco",
+          "cargo": "Presidente",
+          "bloque": "Confianza y Desarrollo",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30942",
+          "nombre": "Bárbara Rossen",
+          "cargo": "Vicepresidente 1",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30887",
+          "nombre": "Darío Hugo Nieto",
+          "cargo": "Vicepresidente 2",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30892",
+          "nombre": "Juan Pablo Modarelli",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30907",
+          "nombre": "Sebastián Nagata",
+          "cargo": "Vocal",
+          "bloque": "Confianza y Desarrollo",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30908",
+          "nombre": "María Fernanda Mollard",
+          "cargo": "Vocal",
+          "bloque": "Ciudadanos Unidos / UCR",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30909",
+          "nombre": "Ignacio José Parera",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30910",
+          "nombre": "Silvia Imas",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30915",
+          "nombre": "Alejandro Omar Grillo",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30916",
+          "nombre": "Victoria Freire",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30935",
+          "nombre": "Juan Ignacio Fernández",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30716",
+          "nombre": "Claudia Neira",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30841",
+          "nombre": "Matías Barroetaveña",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30858",
+          "nombre": "Manuela Thourte",
+          "cargo": "Vocal",
+          "bloque": "Ciudadanos Unidos / UCR",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30859",
+          "nombre": "Gimena Villafruela",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        }
+      ]
+    },
+    "50": {
+      "fuente": "https://parlamentaria.legislatura.gob.ar/pages/comisiones_composicion.aspx?idCom=50",
+      "integrantes": [
+        {
+          "id": "30896",
+          "nombre": "Berenice Iañez",
+          "cargo": "Presidente",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30814",
+          "nombre": "Guillermo Suárez",
+          "cargo": "Vicepresidente 1",
+          "bloque": "Ciudadanos Unidos / UCR",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30847",
+          "nombre": "Eugenio Casielles",
+          "cargo": "Vocal",
+          "bloque": "Transformación",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30848",
+          "nombre": "Juan Facundo Del Gaiso",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30913",
+          "nombre": "Pablo Alejandro Donati",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30918",
+          "nombre": "Andrés La Blunda",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30939",
+          "nombre": "Andrea Mariana González",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30941",
+          "nombre": "Alejandro Salvatierra",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30948",
+          "nombre": "Guadalupe Tagliaferri",
+          "cargo": "Vocal",
+          "bloque": "Confianza y Desarrollo",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30949",
+          "nombre": "Vanina Biasi",
+          "cargo": "Vocal",
+          "bloque": "Frente de Izquierda de los Trabajadores / PO",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30951",
+          "nombre": "Marcelo Gregorio Ernst",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        }
+      ]
+    },
+    "51": {
+      "fuente": "https://parlamentaria.legislatura.gob.ar/pages/comisiones_composicion.aspx?idCom=51",
+      "integrantes": [
+        {
+          "id": "30952",
+          "nombre": "Waldo Wolff",
+          "cargo": "Presidente",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30716",
+          "nombre": "Claudia Neira",
+          "cargo": "Vicepresidente 1",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30932",
+          "nombre": "Nicolás Pakgojz",
+          "cargo": "Vicepresidente 2",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30934",
+          "nombre": "Diego Vartabedian",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30936",
+          "nombre": "Claudia Negri",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30943",
+          "nombre": "Francisco Caporiccio",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30680",
+          "nombre": "Juan Pablo Arenaza",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30841",
+          "nombre": "Matías Barroetaveña",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30844",
+          "nombre": "María Bielli",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30847",
+          "nombre": "Eugenio Casielles",
+          "cargo": "Vocal",
+          "bloque": "Transformación",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30853",
+          "nombre": "Matías Damián López",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30858",
+          "nombre": "Manuela Thourte",
+          "cargo": "Vocal",
+          "bloque": "Ciudadanos Unidos / UCR",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30880",
+          "nombre": "Emmanuel Ferrario",
+          "cargo": "Vocal",
+          "bloque": "Confianza y Desarrollo",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30892",
+          "nombre": "Juan Pablo Modarelli",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30896",
+          "nombre": "Berenice Iañez",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30905",
+          "nombre": "Sergio Hernán Siciliano",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30907",
+          "nombre": "Sebastián Nagata",
+          "cargo": "Vocal",
+          "bloque": "Confianza y Desarrollo",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30909",
+          "nombre": "Ignacio José Parera",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30911",
+          "nombre": "Francisco Loupias",
+          "cargo": "Vocal",
+          "bloque": "Ciudadanos Unidos / UCR",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30913",
+          "nombre": "Pablo Alejandro Donati",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30914",
+          "nombre": "Matías Lammens",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30921",
+          "nombre": "María Del Pilar Ramírez",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30931",
+          "nombre": "Solana Pelayo",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        }
+      ]
+    },
+    "52": {
+      "fuente": "https://parlamentaria.legislatura.gob.ar/pages/comisiones_composicion.aspx?idCom=52",
+      "integrantes": [
+        {
+          "id": "30909",
+          "nombre": "Ignacio José Parera",
+          "cargo": "Presidente",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30939",
+          "nombre": "Andrea Mariana González",
+          "cargo": "Vicepresidente 1",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30942",
+          "nombre": "Bárbara Rossen",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30947",
+          "nombre": "Rocío Figueroa",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30918",
+          "nombre": "Andrés La Blunda",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30935",
+          "nombre": "Juan Ignacio Fernández",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30880",
+          "nombre": "Emmanuel Ferrario",
+          "cargo": "Vocal",
+          "bloque": "Confianza y Desarrollo",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30900",
+          "nombre": "Leonardo Saifert",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30908",
+          "nombre": "María Fernanda Mollard",
+          "cargo": "Vocal",
+          "bloque": "Ciudadanos Unidos / UCR",
+          "desde": "25/3/2026"
+        }
+      ]
+    },
+    "53": {
+      "fuente": "https://parlamentaria.legislatura.gob.ar/pages/comisiones_composicion.aspx?idCom=53",
+      "integrantes": [
+        {
+          "id": "30886",
+          "nombre": "Marina Kienast",
+          "cargo": "Presidente",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30913",
+          "nombre": "Pablo Alejandro Donati",
+          "cargo": "Vicepresidente 1",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30841",
+          "nombre": "Matías Barroetaveña",
+          "cargo": "Vicepresidente 2",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30914",
+          "nombre": "Matías Lammens",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30943",
+          "nombre": "Francisco Caporiccio",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30950",
+          "nombre": "Horacio Rodríguez Larreta",
+          "cargo": "Vocal",
+          "bloque": "Confianza y Desarrollo",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30887",
+          "nombre": "Darío Hugo Nieto",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30908",
+          "nombre": "María Fernanda Mollard",
+          "cargo": "Vocal",
+          "bloque": "Ciudadanos Unidos / UCR",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30910",
+          "nombre": "Silvia Imas",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        }
+      ]
+    },
+    "54": {
+      "fuente": "https://parlamentaria.legislatura.gob.ar/pages/comisiones_composicion.aspx?idCom=54",
+      "integrantes": [
+        {
+          "id": "30848",
+          "nombre": "Juan Facundo Del Gaiso",
+          "cargo": "Presidente",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30936",
+          "nombre": "Claudia Negri",
+          "cargo": "Vicepresidente 1",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30933",
+          "nombre": "Andrea Freguia",
+          "cargo": "Vicepresidente 2",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30939",
+          "nombre": "Andrea Mariana González",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30944",
+          "nombre": "Silvia Lospennato",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30896",
+          "nombre": "Berenice Iañez",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30900",
+          "nombre": "Leonardo Saifert",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30911",
+          "nombre": "Francisco Loupias",
+          "cargo": "Vocal",
+          "bloque": "Ciudadanos Unidos / UCR",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30913",
+          "nombre": "Pablo Alejandro Donati",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30919",
+          "nombre": "Delfina Velázquez",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30922",
+          "nombre": "Edgardo Nestor Alifraco",
+          "cargo": "Vocal",
+          "bloque": "Confianza y Desarrollo",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30680",
+          "nombre": "Juan Pablo Arenaza",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30742",
+          "nombre": "María Graciela Ocaña",
+          "cargo": "Vocal",
+          "bloque": "Confianza y Desarrollo",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30799",
+          "nombre": "María Magdalena Tiesso",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "3/12/2026"
+        },
+        {
+          "id": "30814",
+          "nombre": "Guillermo Suárez",
+          "cargo": "Vocal",
+          "bloque": "Ciudadanos Unidos / UCR",
+          "desde": "25/3/2026"
+        }
+      ]
+    },
+    "55": {
+      "fuente": "https://parlamentaria.legislatura.gob.ar/pages/comisiones_composicion.aspx?idCom=55",
+      "integrantes": [
+        {
+          "id": "30912",
+          "nombre": "Aldana Belén Crucitta",
+          "cargo": "Presidente",
+          "bloque": "Ciudadanos Unidos / UCR",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30899",
+          "nombre": "Rebeca Fleitas",
+          "cargo": "Vicepresidente 1",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30905",
+          "nombre": "Sergio Hernán Siciliano",
+          "cargo": "Vicepresidente 2",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30909",
+          "nombre": "Ignacio José Parera",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30916",
+          "nombre": "Victoria Freire",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30917",
+          "nombre": "Graciana Peñafort",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30921",
+          "nombre": "María Del Pilar Ramírez",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30941",
+          "nombre": "Alejandro Salvatierra",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30943",
+          "nombre": "Francisco Caporiccio",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30561",
+          "nombre": "Claudio Américo Ferreño",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30680",
+          "nombre": "Juan Pablo Arenaza",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30742",
+          "nombre": "María Graciela Ocaña",
+          "cargo": "Vocal",
+          "bloque": "Confianza y Desarrollo",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30859",
+          "nombre": "Gimena Villafruela",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        }
+      ]
+    },
+    "56": {
+      "fuente": "https://parlamentaria.legislatura.gob.ar/pages/comisiones_composicion.aspx?idCom=56",
+      "integrantes": [
+        {
+          "id": "30911",
+          "nombre": "Francisco Loupias",
+          "cargo": "Presidente",
+          "bloque": "Ciudadanos Unidos / UCR",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30935",
+          "nombre": "Juan Ignacio Fernández",
+          "cargo": "Vicepresidente 1",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30892",
+          "nombre": "Juan Pablo Modarelli",
+          "cargo": "Vicepresidente 2",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30950",
+          "nombre": "Horacio Rodríguez Larreta",
+          "cargo": "Vocal",
+          "bloque": "Confianza y Desarrollo",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30913",
+          "nombre": "Pablo Alejandro Donati",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30915",
+          "nombre": "Alejandro Omar Grillo",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30841",
+          "nombre": "Matías Barroetaveña",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30848",
+          "nombre": "Juan Facundo Del Gaiso",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30886",
+          "nombre": "Marina Kienast",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "22/4/2026"
+        }
+      ]
+    },
+    "57": {
+      "fuente": "https://parlamentaria.legislatura.gob.ar/pages/comisiones_composicion.aspx?idCom=57",
+      "integrantes": [
+        {
+          "id": "30561",
+          "nombre": "Claudio Américo Ferreño",
+          "cargo": "Presidente",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30898",
+          "nombre": "Lucía Montenegro",
+          "cargo": "Vicepresidente 1",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30911",
+          "nombre": "Francisco Loupias",
+          "cargo": "Vicepresidente 2",
+          "bloque": "Ciudadanos Unidos / UCR",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30914",
+          "nombre": "Matías Lammens",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30934",
+          "nombre": "Diego Vartabedian",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30906",
+          "nombre": "Patricia Inés Glize",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30907",
+          "nombre": "Sebastián Nagata",
+          "cargo": "Vocal",
+          "bloque": "Confianza y Desarrollo",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30799",
+          "nombre": "María Magdalena Tiesso",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "3/12/2026"
+        },
+        {
+          "id": "30848",
+          "nombre": "Juan Facundo Del Gaiso",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        }
+      ]
+    },
+    "58": {
+      "fuente": "https://parlamentaria.legislatura.gob.ar/pages/comisiones_composicion.aspx?idCom=58",
+      "integrantes": [
+        {
+          "id": "30916",
+          "nombre": "Victoria Freire",
+          "cargo": "Presidente",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30947",
+          "nombre": "Rocío Figueroa",
+          "cargo": "Vicepresidente 1",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30951",
+          "nombre": "Marcelo Gregorio Ernst",
+          "cargo": "Vicepresidente 2",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30952",
+          "nombre": "Waldo Wolff",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30922",
+          "nombre": "Edgardo Nestor Alifraco",
+          "cargo": "Vocal",
+          "bloque": "Confianza y Desarrollo",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30935",
+          "nombre": "Juan Ignacio Fernández",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30941",
+          "nombre": "Alejandro Salvatierra",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30942",
+          "nombre": "Bárbara Rossen",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30814",
+          "nombre": "Guillermo Suárez",
+          "cargo": "Vocal",
+          "bloque": "Ciudadanos Unidos / UCR",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30844",
+          "nombre": "María Bielli",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30896",
+          "nombre": "Berenice Iañez",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30907",
+          "nombre": "Sebastián Nagata",
+          "cargo": "Vocal",
+          "bloque": "Confianza y Desarrollo",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30909",
+          "nombre": "Ignacio José Parera",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        }
+      ]
+    },
+    "59": {
+      "fuente": "https://parlamentaria.legislatura.gob.ar/pages/comisiones_composicion.aspx?idCom=59",
+      "integrantes": [
+        {
+          "id": "30914",
+          "nombre": "Matías Lammens",
+          "cargo": "Presidente",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30921",
+          "nombre": "María Del Pilar Ramírez",
+          "cargo": "Vicepresidente 1",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30859",
+          "nombre": "Gimena Villafruela",
+          "cargo": "Vicepresidente 2",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30892",
+          "nombre": "Juan Pablo Modarelli",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30912",
+          "nombre": "Aldana Belén Crucitta",
+          "cargo": "Vocal",
+          "bloque": "Ciudadanos Unidos / UCR",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30716",
+          "nombre": "Claudia Neira",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30932",
+          "nombre": "Nicolás Pakgojz",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30934",
+          "nombre": "Diego Vartabedian",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "22/4/2026"
+        },
+        {
+          "id": "30938",
+          "nombre": "Federico Mochi",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30946",
+          "nombre": "Laura Alonso",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30948",
+          "nombre": "Guadalupe Tagliaferri",
+          "cargo": "Vocal",
+          "bloque": "Confianza y Desarrollo",
+          "desde": "25/3/2026"
+        }
+      ]
+    },
+    "60": {
+      "fuente": "https://parlamentaria.legislatura.gob.ar/pages/comisiones_composicion.aspx?idCom=60",
+      "integrantes": [
+        {
+          "id": "30905",
+          "nombre": "Sergio Hernán Siciliano",
+          "cargo": "Presidente",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30880",
+          "nombre": "Emmanuel Ferrario",
+          "cargo": "Vicepresidente 1",
+          "bloque": "Confianza y Desarrollo",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30887",
+          "nombre": "Darío Hugo Nieto",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30899",
+          "nombre": "Rebeca Fleitas",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30561",
+          "nombre": "Claudio Américo Ferreño",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30858",
+          "nombre": "Manuela Thourte",
+          "cargo": "Vocal",
+          "bloque": "Ciudadanos Unidos / UCR",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30878",
+          "nombre": "Amanda Martín",
+          "cargo": "Vocal",
+          "bloque": "Frente de Izquierda de los Trabajadores / PO",
+          "desde": "25/6/2026"
+        },
+        {
+          "id": "30917",
+          "nombre": "Graciana Peñafort",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30938",
+          "nombre": "Federico Mochi",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        }
+      ]
+    },
+    "65": {
+      "fuente": "https://parlamentaria.legislatura.gob.ar/pages/comisiones_composicion.aspx?idCom=65",
+      "integrantes": [
+        {
+          "id": "30859",
+          "nombre": "Gimena Villafruela",
+          "cargo": "Presidente",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30680",
+          "nombre": "Juan Pablo Arenaza",
+          "cargo": "Vicepresidente 1",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30943",
+          "nombre": "Francisco Caporiccio",
+          "cargo": "Vicepresidente 2",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30950",
+          "nombre": "Horacio Rodríguez Larreta",
+          "cargo": "Vocal",
+          "bloque": "Confianza y Desarrollo",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30934",
+          "nombre": "Diego Vartabedian",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30938",
+          "nombre": "Federico Mochi",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30814",
+          "nombre": "Guillermo Suárez",
+          "cargo": "Vocal",
+          "bloque": "Ciudadanos Unidos / UCR",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30847",
+          "nombre": "Eugenio Casielles",
+          "cargo": "Vocal",
+          "bloque": "Transformación",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30848",
+          "nombre": "Juan Facundo Del Gaiso",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        }
+      ]
+    },
+    "66": {
+      "fuente": "https://parlamentaria.legislatura.gob.ar/pages/comisiones_composicion.aspx?idCom=66",
+      "integrantes": [
+        {
+          "id": "30841",
+          "nombre": "Matías Barroetaveña",
+          "cargo": "Presidente",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30742",
+          "nombre": "María Graciela Ocaña",
+          "cargo": "Vicepresidente 1",
+          "bloque": "Confianza y Desarrollo",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30906",
+          "nombre": "Patricia Inés Glize",
+          "cargo": "Vicepresidente 2",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30908",
+          "nombre": "María Fernanda Mollard",
+          "cargo": "Vocal",
+          "bloque": "Ciudadanos Unidos / UCR",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30934",
+          "nombre": "Diego Vartabedian",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30938",
+          "nombre": "Federico Mochi",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30844",
+          "nombre": "María Bielli",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30859",
+          "nombre": "Gimena Villafruela",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30900",
+          "nombre": "Leonardo Saifert",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        }
+      ]
+    },
+    "69": {
+      "fuente": "https://parlamentaria.legislatura.gob.ar/pages/comisiones_composicion.aspx?idCom=69",
+      "integrantes": [
+        {
+          "id": "30917",
+          "nombre": "Graciana Peñafort",
+          "cargo": "Presidente",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30912",
+          "nombre": "Aldana Belén Crucitta",
+          "cargo": "Vicepresidente 1",
+          "bloque": "Ciudadanos Unidos / UCR",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30898",
+          "nombre": "Lucía Montenegro",
+          "cargo": "Vicepresidente 2",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30905",
+          "nombre": "Sergio Hernán Siciliano",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30919",
+          "nombre": "Delfina Velázquez",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30922",
+          "nombre": "Edgardo Nestor Alifraco",
+          "cargo": "Vocal",
+          "bloque": "Confianza y Desarrollo",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30933",
+          "nombre": "Andrea Freguia",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30939",
+          "nombre": "Andrea Mariana González",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30799",
+          "nombre": "María Magdalena Tiesso",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "3/12/2026"
+        },
+        {
+          "id": "30844",
+          "nombre": "María Bielli",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30848",
+          "nombre": "Juan Facundo Del Gaiso",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30859",
+          "nombre": "Gimena Villafruela",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30886",
+          "nombre": "Marina Kienast",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        }
+      ]
+    },
+    "70": {
+      "fuente": "https://parlamentaria.legislatura.gob.ar/pages/comisiones_composicion.aspx?idCom=70",
+      "integrantes": [
+        {
+          "id": "30907",
+          "nombre": "Sebastián Nagata",
+          "cargo": "Presidente",
+          "bloque": "Confianza y Desarrollo",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30911",
+          "nombre": "Francisco Loupias",
+          "cargo": "Vicepresidente 1",
+          "bloque": "Ciudadanos Unidos / UCR",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30936",
+          "nombre": "Claudia Negri",
+          "cargo": "Vicepresidente 2",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30939",
+          "nombre": "Andrea Mariana González",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30947",
+          "nombre": "Rocío Figueroa",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30923",
+          "nombre": "Sandra Mónica Rey",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30898",
+          "nombre": "Lucía Montenegro",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        }
+      ]
+    },
+    "71": {
+      "fuente": "https://parlamentaria.legislatura.gob.ar/pages/comisiones_composicion.aspx?idCom=71",
+      "integrantes": [
+        {
+          "id": "30742",
+          "nombre": "María Graciela Ocaña",
+          "cargo": "Presidente",
+          "bloque": "Confianza y Desarrollo",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30913",
+          "nombre": "Pablo Alejandro Donati",
+          "cargo": "Vicepresidente 2",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30918",
+          "nombre": "Andrés La Blunda",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30919",
+          "nombre": "Delfina Velázquez",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30923",
+          "nombre": "Sandra Mónica Rey",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30951",
+          "nombre": "Marcelo Gregorio Ernst",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30799",
+          "nombre": "María Magdalena Tiesso",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "3/12/2026"
+        },
+        {
+          "id": "30823",
+          "nombre": "Leandro Santoro",
+          "cargo": "Vocal",
+          "bloque": "Fuerza por Buenos Aires",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30900",
+          "nombre": "Leonardo Saifert",
+          "cargo": "Vocal",
+          "bloque": "La Libertad avanza",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30906",
+          "nombre": "Patricia Inés Glize",
+          "cargo": "Vocal",
+          "bloque": "Vamos por más",
+          "desde": "25/3/2026"
+        },
+        {
+          "id": "30908",
+          "nombre": "María Fernanda Mollard",
+          "cargo": "Vocal",
+          "bloque": "Ciudadanos Unidos / UCR",
+          "desde": "25/3/2026"
+        }
+      ]
+    }
+  }
+}

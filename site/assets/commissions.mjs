@@ -85,7 +85,7 @@ function selectedSummary(groups,stats,selectedName){
     <p>${countLabel(count)}. ${positionText}${meanText}</p></div>`;
 }
 
-function commissionProfile(name,roster,capture,emptyMessage='La composición de esta comisión no está disponible en la captura oficial.'){
+function commissionProfile(name,roster,capture,emptyMessage='La composición de esta comisión no está disponible en la captura oficial.',historicalNote=''){
   const members=roster?.integrantes||[];
   const authorities=members.filter(member=>member.cargo!=='Vocal');
   const person=member=>`<a href="${officialPeople}${encodeURIComponent(member.id)}" target="_blank" rel="noopener">${esc(member.nombre)}</a>`;
@@ -98,7 +98,7 @@ function commissionProfile(name,roster,capture,emptyMessage='La composición de 
     <details><summary>Ver los ${members.length} integrantes</summary>
       <div class="table-scroll"><table><thead><tr><th scope="col">Integrante</th><th scope="col">Cargo</th><th scope="col">Bloque</th><th scope="col">Desde</th></tr></thead>
       <tbody>${members.map(member=>`<tr><th scope="row">${person(member)}</th><td>${esc(member.cargo)}</td><td>${esc(member.bloque||'—')}</td><td>${esc(member.desde)}</td></tr>`).join('')}</tbody></table></div>
-    </details>`:`<p class="note">${emptyMessage}</p>`}`;
+    </details>`:`<p class="note">${emptyMessage}</p>${historicalNote}`}`;
 }
 
 function comparisonSwarm(target,tip,{groups,stats,commission,selectedName},selectCommission){
@@ -234,6 +234,13 @@ export async function renderCommissions(){
       const target=q('#commission-profile');
       target.hidden=!name;
       if(!name)return;
+      if(commission.startsWith('originador:')){
+        const history=commission==='originador:Comisión Especial de Cambio Climático'
+          ? '<p class="note"><a href="https://www.legislatura.gob.ar/AgendaLCABADetalle/4721/29854">Convocatoria constitutiva del 30/4/2026</a> · <a href="https://www.legislatura.gob.ar/posts/se-constituyeron-las-comisiones-de-salud-y-cambio-climatico.html">Integración histórica de 2024</a></p>'
+          : '';
+        target.innerHTML=commissionProfile(name,null,null,'La agenda identifica este organismo por nombre. La composición vigente no está verificada.',history);
+        return;
+      }
       target.innerHTML=`<h3 id="commission-profile-title">${esc(pretty(name))}</h3><p class="note" role="status">Cargando composición…</p>`;
       try{
         rosterRequest??=fetch('data/composicion-comisiones.json',{cache:'no-cache'}).then(response=>{

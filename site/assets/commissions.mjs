@@ -174,13 +174,13 @@ export async function renderCommissions(){
       <figure class="commission-activity"><figcaption><h3 id="commission-activity-title"></h3><p class="note">Convocatorias de diputados y asesores · todo el ciclo · primer y último año parciales</p></figcaption><div id="commission-activity-bars"></div><ul class="commission-activity-key" id="commission-activity-key"></ul><h3 id="commission-annual-title">Convocatorias por año</h3><div id="commission-activity-years"></div></figure>
       <div class="section-tools commission-filters">
         <label>Período estadístico<select id="commission-year"><option value="all">Todo el ciclo</option>${years.map(y=>`<option>${y}</option>`).join('')}</select></label>
+        <label>Comisión<select id="commission-name"><option value="all">Todas las comisiones</option>${names.map(([id,n])=>`<option value="${esc(id)}">${esc(pretty(n))}</option>`).join('')}</select></label>
         <fieldset class="commission-checkboxes" id="commission-type"><legend>Tipo de reunión</legend>
           <div>${Object.entries(types).map(([id,name])=>`<label><input type="checkbox" value="${id}" checked> ${name}</label>`).join('')}</div>
         </fieldset>
         <fieldset class="commission-checkboxes" id="commission-scope"><legend>Modalidad</legend>
           <div>${Object.entries(scopes).map(([id,name])=>`<label><input type="checkbox" value="${id}" checked> ${name}</label>`).join('')}</div>
         </fieldset>
-        <label>Comisión<select id="commission-name"><option value="all">Todas las comisiones</option>${names.map(([id,n])=>`<option value="${esc(id)}">${esc(pretty(n))}</option>`).join('')}</select></label>
       </div>
       <p class="note" id="commission-capture"></p><p class="sr-only" role="status" id="commission-status"></p>
       <div class="commission-layout">

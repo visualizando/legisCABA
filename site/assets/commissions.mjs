@@ -1,3 +1,4 @@
+import {bindCheckboxFilter,checkedValues} from './checkbox-filter.mjs';
 import {eligible,historical,upcoming,ranking,comparisonStats,swarmLayout,monthly,localNow} from './commissions-model.mjs?v=20261202-totales';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pretty=s=>s.toLocaleLowerCase('es-AR').replace(/(^|\s)\p{L}/gu,c=>c.toLocaleUpperCase('es-AR'));
@@ -132,7 +133,7 @@ function comparisonSwarm(target,tip,{groups,stats,commission,selectedName},selec
 
 function meetingMix(groups,filters){
   const shownTypes=Object.keys(types).filter(type=>filters.type==='all'||type===filters.type);
-  const shownScopes=Object.keys(scopes).filter(scope=>filters.scope==='all'||scope===filters.scope);
+  const shownScopes=filters.scope;
   const counts=shownTypes.map(type=>shownScopes.map(scope=>({
     scope,count:groups.reduce((sum,group)=>sum+group.scopes[type][scope],0),
   })));
@@ -166,11 +167,13 @@ export async function renderCommissions(){
     const years=[...new Set(rows.filter(r=>r.fecha<=localNow().slice(0,10)).map(r=>r.fecha.slice(0,4)))].sort().reverse();
     const names=[...new Map(rows.map(r=>[r.agrupacion,r.nombre_comision])).entries()].sort((a,b)=>a[1].localeCompare(b[1],'es'));
     root.innerHTML=`<header class="commission-intro"><h2>El trabajo en comisiones</h2><p>Cuántas reuniones se convocan y qué viene en la agenda.</p></header><p class="note">Convocatorias publicadas de diputados y asesores, incluidas comisiones especiales y Labor Parlamentaria. La agenda no confirma realización ni asistencia.</p>
-      <figure class="commission-activity"><figcaption><h3 id="commission-activity-title"></h3><p class="note">Convocatorias de diputados y asesores · todo el ciclo · primer y último año parciales</p></figcaption><div id="commission-activity-bars"></div><ul class="commission-activity-key" id="commission-activity-key"></ul><details class="commission-activity-data"><summary>Ver valores mensuales</summary><div class="table-scroll"><table><thead><tr><th scope="col">Mes</th><th scope="col">Total</th><th scope="col">Sin mención de conjunta</th><th scope="col">Conjuntas</th><th scope="col" id="commission-activity-unknown-heading">Sin detalle</th></tr></thead><tbody id="commission-activity-values"></tbody></table></div></details><h3 class="commission-annual-title">Convocatorias por año</h3><div id="commission-activity-years"></div></figure>
+      <figure class="commission-activity"><figcaption><h3 id="commission-activity-title"></h3><p class="note">Convocatorias de diputados y asesores · todo el ciclo · primer y último año parciales</p></figcaption><div id="commission-activity-bars"></div><ul class="commission-activity-key" id="commission-activity-key"></ul><h3 class="commission-annual-title">Convocatorias por año</h3><div id="commission-activity-years"></div></figure>
       <div class="section-tools commission-filters">
         <label>Período estadístico<select id="commission-year"><option value="all">Todo el ciclo</option>${years.map(y=>`<option>${y}</option>`).join('')}</select></label>
         <label>Tipo de reunión<select id="commission-type"><option value="all">Diputados y asesores</option>${Object.entries(types).map(([id,name])=>`<option value="${id}">${name}</option>`).join('')}</select></label>
-        <label>Modalidad<select id="commission-scope"><option value="all">Todas</option>${Object.entries(scopes).map(([id,name])=>`<option value="${id}">${name}</option>`).join('')}</select></label>
+        <fieldset id="commission-scope"><legend>Modalidad</legend>
+          <div>${Object.entries(scopes).map(([id,name])=>`<label><input type="checkbox" value="${id}" checked> ${name}</label>`).join('')}</div>
+        </fieldset>
         <label>Comisión<select id="commission-name"><option value="all">Todas las comisiones</option>${names.map(([id,n])=>`<option value="${esc(id)}">${esc(pretty(n))}</option>`).join('')}</select></label>
       </div>
       <p class="note" id="commission-capture"></p><p class="sr-only" role="status" id="commission-status"></p>
@@ -216,8 +219,6 @@ export async function renderCommissions(){
       q('#commission-activity-title').textContent=activityHeading;
       q('#commission-activity-key').innerHTML=shownScopes.map(scope=>`<li data-scope="${scope}">${scopes[scope]}</li>`).join('')
         +(activityReference?'<li class="commission-reference-key">Total mensual de todas las comisiones</li>':'');
-      q('#commission-activity-unknown-heading').hidden=!hasUnknown;
-      q('#commission-activity-values').innerHTML=activityMonths.map(m=>`<tr><th scope="row">${esc(new Date(m.month+'-15T12:00:00').toLocaleDateString('es-AR',{month:'long',year:'numeric'}))}</th><td>${m.count}</td>${shownScopes.map(scope=>`<td>${m.scopes[scope]}</td>`).join('')}</tr>`).join('');
       const byYear=new Map();
       for(const month of activityMonths){
         const period=month.month.slice(0,4);
@@ -258,7 +259,7 @@ export async function renderCommissions(){
     }
     function draw(){
       const filters={year:q('#commission-year').value,type:q('#commission-type').value,
-        scope:q('#commission-scope').value,commission:q('#commission-name').value};
+        scope:checkedValues(q('#commission-scope')),commission:q('#commission-name').value};
       const now=new Date();
       const population=historical(data.reuniones,{year:filters.year},now);
       const groups=ranking(population,filters);
@@ -278,7 +279,9 @@ export async function renderCommissions(){
       q('#commission-history').innerHTML=past.slice(0,limit).map(r=>`<details class="commission-record"><summary><time>${esc(date(r.fecha))}${r.hora?` · ${esc(r.hora)}`:''}</time><span>${esc(pretty(r.nombre_comision))}</span><small>${types[r.tipo_id]} <span data-scope="${r.alcance}">${scopeLabel[r.alcance]}</span></small></summary><div><p>${esc(pretty(r.salon))} · ${esc(r.ubicacion)}</p>${r.detalle_incompleto?'<p class="note">El detalle diario está vacío; se conserva la convocatoria del calendario mensual.</p>':''}${r.notas?`<p class="commission-notes">${esc(r.notas)}</p>`:''}<p><a href="${esc(r.url)}" target="_blank" rel="noopener">Ver convocatoria y temario oficial ↗</a></p><p class="note">Primera observación: ${date(r.primera_observacion.slice(0,10))}. Última: ${date(r.ultima_observacion.slice(0,10))}. ${r.versiones} ${r.versiones===1?'versión registrada':'versiones registradas'}.</p></div></details>`).join('')||'<p>No hay convocatorias pasadas en esta selección.</p>';
       q('#commission-more').hidden=past.length<=limit;
     }
-    root.querySelectorAll('select').forEach(s=>s.addEventListener('change',()=>{limit=20;draw();}));
+    const resetAndDraw=()=>{limit=20;draw();};
+    root.querySelectorAll('select').forEach(select=>select.addEventListener('change',resetAndDraw));
+    bindCheckboxFilter(q('#commission-scope'),resetAndDraw);
     q('#commission-ranking').addEventListener('click',event=>{
       const button=event.target.closest('button[data-commission]');
       if(button)selectCommission(button.dataset.commission,event.currentTarget);

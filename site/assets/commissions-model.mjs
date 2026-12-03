@@ -13,7 +13,8 @@ export function meetingScope(row){
 }
 
 function matchesMeeting(row,{type='all',scope='all'}){
-  return (type==='all'||row.tipo_id===type)&&(scope==='all'||row.alcance===scope);
+  const scopeMatches=Array.isArray(scope)?scope.includes(row.alcance):scope==='all'||row.alcance===scope;
+  return (type==='all'||row.tipo_id===type)&&scopeMatches;
 }
 
 export function eligible(rows,{commission='all',...filters}={}){

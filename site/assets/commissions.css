@@ -4,7 +4,7 @@
 
 .commission-filters>label:last-child{flex:1 1 240px}.commission-filters select{min-height:44px}.commission-record summary{min-height:44px;align-items:center}.commission-layout>*{min-width:0}@media(max-width:760px){.section-tools.commission-filters>label:not(.check){flex:1 1 100%;width:100%;min-width:0}.commission-filters select{min-width:0}.commission-meeting{grid-template-columns:90px minmax(0,1fr)}}
 
-.commission-activity{margin:1.5rem 0 1rem}.commission-activity h3{font-size:13px;font-weight:500;margin-bottom:3px}.commission-activity .note{font-size:11px}.commission-activity svg{display:block;width:100%;color:#667570;margin-top:8px}.commission-activity svg text{font-size:10px;fill:var(--muted);font-family:Arial,Helvetica,sans-serif}.commission-activity-data{font-size:11px;color:var(--muted)}.commission-activity-data summary{width:fit-content;padding-block:6px}.commission-activity .commission-activity-data table{max-width:640px}.commission-layout{gap:2rem;margin-top:1.5rem}.commission-layout h3{font-size:15px;margin-bottom:5px}.commission-next{padding:1rem}.commission-next>.note{font-size:11px}.commission-next>div>p{font-size:12px}.commission-filters{margin-top:1rem;flex-wrap:wrap}.commission-history{margin-top:2rem}
+.commission-activity{margin:1.5rem 0 1rem}.commission-activity h3{font-size:13px;font-weight:500;margin-bottom:3px}.commission-activity .note{font-size:11px}.commission-activity svg{display:block;width:100%;color:#667570;margin-top:8px}.commission-activity svg text{font-size:10px;fill:var(--muted);font-family:Arial,Helvetica,sans-serif}.commission-activity-data{font-size:11px;color:var(--muted)}.commission-activity-data summary{width:fit-content;padding-block:6px}.commission-layout{gap:2rem;margin-top:1.5rem}.commission-layout h3{font-size:15px;margin-bottom:5px}.commission-next{padding:1rem}.commission-next>.note{font-size:11px}.commission-next>div>p{font-size:12px}.commission-filters{margin-top:1rem;flex-wrap:wrap}.commission-history{margin-top:2rem}
 @media(max-width:760px){.commission-activity{margin-top:1rem}.commission-layout{gap:1.5rem}}
 
 .commission-comparison {min-width:0}
@@ -72,3 +72,11 @@
 .commission-activity-reference {fill:#bdc5c2}
 .commission-activity-key .commission-reference-key::before {background:#bdc5c2}
 .commission-activity .commission-annual-title {margin-top:14px}
+
+#commission-activity-years {max-width:350px}
+#commission-scope {min-width:0;margin:0;padding:0;border:0}
+#commission-scope legend {padding:0;font-size:11px;color:var(--muted)}
+#commission-scope > div {display:flex;flex-wrap:wrap;column-gap:16px}
+#commission-scope label {display:flex;flex-direction:row;align-items:center;gap:6px;min-height:44px;font-size:13px}
+#commission-scope input {margin:0;accent-color:var(--accent)}
+#commission-scope input:focus-visible {outline:2px solid var(--focus);outline-offset:3px}

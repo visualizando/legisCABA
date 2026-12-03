@@ -67,6 +67,7 @@ test('the comparison keeps the period population at zero when type or scope filt
   assert.deepEqual(groups[0].scopes['1'],{single:0,joint:1,unknown:0});
   assert.deepEqual(comparisonStats(groups,'99'),{selected:groups[1],mean:0.5,peerMean:1,position:2,tied:false});
   assert.deepEqual(historical(rows,{year:'2026',type:'1',scope:'joint'},now).map(r=>r.id),['1']);
+  assert.deepEqual(historical(rows,{year:'2026',scope:['joint','unknown']},now).map(r=>r.id).sort(),['1','3']);
   assert.equal(comparisonStats(ranking(population,{type:'2'}),'50').tied,true);
   assert.equal(comparisonStats(groups,'98').position,null);
 });

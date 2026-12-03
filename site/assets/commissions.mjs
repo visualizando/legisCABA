@@ -1,5 +1,5 @@
 import {bindCheckboxFilter,checkedValues} from './checkbox-filter.mjs';
-import {eligible,historical,upcoming,ranking,comparisonStats,swarmLayout,monthly,localNow} from './commissions-model.mjs?v=20261202-totales';
+import {eligible,historical,upcoming,ranking,comparisonStats,swarmLayout,monthly,localNow} from './commissions-model.mjs?v=20261203-modalidad';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pretty=s=>s.toLocaleLowerCase('es-AR').replace(/(^|\s)\p{L}/gu,c=>c.toLocaleUpperCase('es-AR'));
 const date=s=>new Date(s+'T12:00:00').toLocaleDateString('es-AR',{day:'numeric',month:'short',year:'numeric'});
@@ -68,7 +68,7 @@ function comparisonMetrics(groups,stats){
   return `<dl class="commission-metrics">
     <div><dt>${minimumLabel}</dt><dd>${least.length}</dd></div>
     <div><dt>Promedio de reuniones de comisiones</dt><dd>${fmt.format(stats.mean)}<small>${groups.length} ${groups.length===1?'comisión registrada':'comisiones registradas'}</small></dd></div>
-    <div><dt>${most.length===1?'Comisión que más veces se reunió':'Comisiones que más veces se reunieron'}</dt><dd>${most[0].total}<small>${most.map(group=>esc(pretty(group.name))).join(', ')}</small></dd></div>
+    ${most[0].total? `<div><dt>${most.length===1?'Comisión que más veces se reunió':'Comisiones que más veces se reunieron'}</dt><dd>${most[0].total}<small>${most.length===1?esc(pretty(most[0].name)):`${most.length} comisiones empatadas`}</small></dd></div>`:''}
   </dl>`;
 }
 
@@ -88,6 +88,11 @@ function comparisonSwarm(target,tip,{groups,stats,commission,selectedName},selec
   if(!groups.length){
     target.replaceChildren();
     tip.textContent='No hay comisiones con convocatorias registradas en este período.';
+    return;
+  }
+  if(groups[0].total===0){
+    target.replaceChildren();
+    tip.textContent='No hay convocatorias para los filtros elegidos.';
     return;
   }
   const d3=globalThis.d3;

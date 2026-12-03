@@ -67,5 +67,8 @@
 
 .commission-activity-key {margin:2px 0 6px}
 .commission-activity rect[data-scope] {fill:var(--scope-color)}
-.commission-activity svg .commission-activity-total {fill:var(--ink);font-weight:700}
+.commission-activity svg .commission-activity-total {fill:var(--ink);font-weight:700;paint-order:stroke;stroke:var(--paper);stroke-width:3px;stroke-linejoin:round}
+.commission-year-divider {stroke:#8a9692;stroke-dasharray:3 3}
+.commission-activity-reference {fill:#bdc5c2}
+.commission-activity-key .commission-reference-key::before {background:#bdc5c2}
 .commission-activity .commission-annual-title {margin-top:14px}

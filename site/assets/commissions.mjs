@@ -19,16 +19,15 @@ function agenda(data,filters={},limit=6){
   const stale=(Date.now()-new Date(data.actualizado).getTime())/86400000>2;
   return `${stale?'<p class="commission-stale">La captura tiene más de dos días. Consultá la agenda oficial para confirmar horarios.</p>':''}${rows.length?`<ol class="commission-agenda">${rows.slice(0,limit).map(meeting).join('')}</ol>${rows.length>limit?`<p class="note">${rows.length-limit} convocatorias más en la ${source}.</p>`:''}`:'<p>No hay próximas reuniones de diputados o asesores publicadas en la captura para esta selección.</p>'}<p class="note">Horarios de Buenos Aires. Consulta hasta el ${date(data.hasta)}. ${source}.</p>`;
 }
-function activityBars(target,series,heading,{annual=false}={}){
+function activityBars(target,series,heading,{annual=false,reference}={}){
   const width=Math.max(280,target.clientWidth),height=annual?100:132,left=28,right=12,top=22,bottom=24;
-  const peak=Math.max(1,...series.map(item=>item.count));
+  const peak=Math.max(1,...(reference||series).map(item=>item.count));
   const bars=globalThis.d3.scaleBand(series.map(item=>item.period),[left,width-right])
     .paddingInner(annual ? .64 : .22).paddingOuter(annual ? .8 : .1);
   const x=item=>bars(item.period)+bars.bandwidth()/2;
   const y=n=>height-bottom-n/peak*(height-top-bottom);
   const label=period=>annual?period:new Date(period+'-15T12:00:00').toLocaleDateString('es-AR',{month:'short',year:'numeric'});
-  const ticks=series.filter((item,i)=>annual||i===0||i===series.length-1||
-    (item.period.endsWith('-01')&&i>3&&i<series.length-4&&(width>=500||i%24<12)));
+  const years=globalThis.d3.groups(series,item=>item.period.slice(0,4));
   const maxima=new Map();
   for(const item of series){
     const year=item.period.slice(0,4);
@@ -36,11 +35,16 @@ function activityBars(target,series,heading,{annual=false}={}){
   }
   const totals=annual?series:[...maxima.values()];
   const patternId=`${target.id}-unknown`;
-  const description=series.map(item=>`${label(item.period)}: ${item.count}`).join('; ');
+  const description=series.map((item,i)=>`${label(item.period)}: ${item.count}${reference?` de ${reference[i].count} en todas las comisiones`:''}`).join('; ');
   target.innerHTML=`<svg viewBox="0 0 ${width} ${height}" height="${height}" role="img" aria-label="${esc(heading)}" aria-description="${esc(description)}">
     <defs><pattern id="${patternId}" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="4" fill="var(--ink)"/></pattern></defs>
     <path d="M${left},${y(0)}H${width-right}" stroke="var(--line)" fill="none"/>
+    ${annual?'':years.slice(1).map(([,items])=>{
+      const boundary=x(items[0])-bars.step()/2;
+      return `<path class="commission-year-divider" d="M${boundary},${top-6}V${y(0)}"/>`;
+    }).join('')}
     <text x="${left-7}" y="${y(0)+3}" text-anchor="end">0</text>
+    ${reference?reference.map(item=>item.count?`<rect class="commission-activity-reference" x="${bars(item.month)}" y="${y(item.count)}" width="${bars.bandwidth()}" height="${y(0)-y(item.count)}"><title>${esc(label(item.month))} · Todas las comisiones: ${item.count}</title></rect>`:'').join(''):''}
     ${series.map(item=>{
       let base=0;
       return Object.entries(item.scopes).map(([scope,count])=>{
@@ -51,11 +55,7 @@ function activityBars(target,series,heading,{annual=false}={}){
       }).join('');
     }).join('')}
     ${totals.map(item=>`<text class="commission-activity-total" x="${x(item)}" y="${y(item.count)-5}" text-anchor="middle">${item.count}</text>`).join('')}
-    ${ticks.map((item,i)=>{
-      const edge=!annual&&(i===0||i===ticks.length-1);
-      const anchor=!edge?'middle':i===0?'start':'end';
-      return `<text x="${x(item)}" y="${height-4}" text-anchor="${anchor}">${esc(edge?label(item.period):item.period.slice(0,4))}</text>`;
-    }).join('')}</svg>`;
+    ${years.map(([year,items])=>`<text x="${(x(items[0])+x(items.at(-1)))/2}" y="${height-4}" text-anchor="middle">${year}</text>`).join('')}</svg>`;
 }
 
 function comparisonMetrics(groups,stats){
@@ -202,17 +202,20 @@ export async function renderCommissions(){
     const activityStart=data.desde.slice(0,7);
     const activity=q('#commission-activity-bars');
     const activityYears=q('#commission-activity-years');
-    let activityMonths,annualSeries,activityHeading,annualHeading,activityCommission;
+    let activityMonths,activityReference,annualSeries,activityHeading,annualHeading,activityCommission;
     function drawActivity(commission,selectedName,now){
       if(commission===activityCommission)return;
       activityCommission=commission;
       activityHeading=selectedName?`Actividad mensual · ${pretty(selectedName)}`:'Actividad mensual de todas las comisiones';
       const end=[data.hasta.slice(0,7),localNow(now).slice(0,7)].sort()[0];
-      activityMonths=monthly(historical(data.reuniones,{commission},now),'all',activityStart,end);
+      const allMonths=monthly(historical(data.reuniones,{},now),'all',activityStart,end);
+      activityReference=commission==='all'?undefined:allMonths;
+      activityMonths=activityReference?monthly(historical(data.reuniones,{commission},now),'all',activityStart,end):allMonths;
       const hasUnknown=activityMonths.some(month=>month.scopes.unknown>0);
       const shownScopes=hasUnknown?Object.keys(scopes):['single','joint'];
       q('#commission-activity-title').textContent=activityHeading;
-      q('#commission-activity-key').innerHTML=shownScopes.map(scope=>`<li data-scope="${scope}">${scopes[scope]}</li>`).join('');
+      q('#commission-activity-key').innerHTML=shownScopes.map(scope=>`<li data-scope="${scope}">${scopes[scope]}</li>`).join('')
+        +(activityReference?'<li class="commission-reference-key">Total mensual de todas las comisiones</li>':'');
       q('#commission-activity-unknown-heading').hidden=!hasUnknown;
       q('#commission-activity-values').innerHTML=activityMonths.map(m=>`<tr><th scope="row">${esc(new Date(m.month+'-15T12:00:00').toLocaleDateString('es-AR',{month:'long',year:'numeric'}))}</th><td>${m.count}</td>${shownScopes.map(scope=>`<td>${m.scopes[scope]}</td>`).join('')}</tr>`).join('');
       const byYear=new Map();
@@ -226,7 +229,7 @@ export async function renderCommissions(){
       annualSeries=[...byYear.values()];
       annualHeading=selectedName?`Convocatorias por año · ${pretty(selectedName)}`:'Convocatorias por año';
       activityMonths=activityMonths.map(month=>({...month,period:month.month}));
-      activityBars(activity,activityMonths,activityHeading);
+      activityBars(activity,activityMonths,activityHeading,{reference:activityReference});
       activityBars(activityYears,annualSeries,annualHeading,{annual:true});
     }
     const swarm=q('#commission-swarm'),tip=q('#commission-swarm-tip');
@@ -237,7 +240,7 @@ export async function renderCommissions(){
     }
     const observer=new ResizeObserver(entries=>{
       for(const {target} of entries){
-        if(target===activity&&activityMonths)activityBars(activity,activityMonths,activityHeading);
+        if(target===activity&&activityMonths)activityBars(activity,activityMonths,activityHeading,{reference:activityReference});
         if(target===activityYears&&annualSeries)activityBars(activityYears,annualSeries,annualHeading,{annual:true});
         if(target===swarm&&comparison&&swarm.clientWidth!==swarmWidth)drawSwarm();
       }

@@ -1,0 +1,100 @@
+.lobby-controls {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px 28px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.lobby-controls > label { min-width: 150px; }
+.lobby-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.lobby-panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: clamp(16px, 3vw, 28px);
+}
+.lobby-panel h2 { margin-bottom: 8px; }
+.lobby-stage {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 12px;
+  align-items: center;
+  margin-top: 17px;
+  font-size: 14px;
+}
+.lobby-track { height: 5px; background: var(--line); }
+.lobby-stage .lobby-track { grid-column: 1 / -1; }
+.lobby-track i { display: block; height: 100%; background: var(--accent); }
+.lobby-interval { margin-top: 14px; font-size: 14px; }
+.lobby-interval-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.lobby-interval-label span { white-space: nowrap; }
+.lobby-interval .lobby-track { margin-top: 3px; }
+.lobby-ranking { margin-top: 20px; }
+.lobby-pager { margin-block: 8px 4px; }
+#lobby-ranking th, #lobby-ranking td { padding-block: 6px; border-bottom: 0; }
+#lobby-ranking tbody th { color: var(--ink); }
+.lobby-result { margin-block: 14px; }
+.lobby-result strong { font: 32px Georgia, serif; }
+#view-lobby summary { min-height: 44px; align-content: center; }
+.lobby-cases { list-style: none; padding: 0; margin: 0; }
+.lobby-cases li { padding-block: 12px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.lobby-cases p { font-size: 14px; }
+@media (max-width: 750px) {
+  .lobby-grid { grid-template-columns: 1fr; gap: 14px; }
+  .lobby-ranking th, .lobby-ranking td { padding-inline: 6px; }
+}
+
+
+.lobby-commission-filter { margin-top: 12px; }
+.lobby-commission-filter select { width: 100%; min-width: 0; text-overflow: ellipsis; }
+.lobby-grid > .lobby-panel { min-width: 0; }
+.lobby-interval .lobby-track { position: relative; margin-inline-end: 2px; }
+.lobby-benchmark { position: absolute; inset-block: -4px; border-left: 2px dotted var(--ink); }
+.lobby-marker-note { margin-top: 10px; }
+.lobby-author-filters { display: flex; flex-wrap: wrap; gap: 12px; }
+:is(#lobby-scatter, #lobby-commission-scatter):not(:empty) { margin-top: 20px; }
+.lobby-scatter { display: block; width: min(100%, 680px); }
+.lobby-scatter text { fill: var(--muted); font-size: 13px; }
+.lobby-gridline { stroke: var(--line); }
+.lobby-median { stroke: var(--muted); stroke-dasharray: 4 4; }
+.lobby-scatter circle { stroke: var(--surface); stroke-width: 1.5px; cursor: pointer; }
+.lobby-scatter circle:hover, .lobby-scatter circle:focus-visible { stroke: var(--focus); stroke-width: 3px; }
+.lobby-point { min-height: 2em; }
+#lobby-commission-table { margin-top: 10px; }
+#lobby-commission-table th, #lobby-commission-table td { padding-block: 7px; }
+
+#lobby-commission-table td:last-child { min-width: 85px; }
+#lobby-commission-table .lobby-track { margin-top: 4px; }
+
+.lobby-flow-panel { margin-bottom: 20px; }
+.lobby-flow { display: block; width: min(100%, 900px); min-width: 555px; margin: 12px auto 0; }
+.lobby-flow-controls { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: end; margin-block: 12px; }
+#lobby-flow-origin { margin: 0; }
+.lobby-flow rect { fill: var(--muted); }
+.lobby-ribbon { fill: var(--muted); opacity: .26; }
+.lobby-ribbon[data-sanction="true"] { fill: var(--accent); opacity: .55; }
+.lobby-ribbon:hover { opacity: .85; }
+.lobby-flow-heading { font-size: 12px; font-weight: 700; fill: var(--ink); }
+.lobby-flow-label {
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--ink);
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.lobby-quadrants { display: grid; gap: 8px 14px; grid-template-columns: 1fr 1fr; margin-bottom: 8px; max-width: 680px; }
+#lobby-commission-types { margin-top: 12px; }
+#lobby-ranking .lobby-track { margin-top: 4px; }
+#lobby-ranking td:last-child { min-width: 60px; }
+#lobby-ranking .group-badge { display: flex; }

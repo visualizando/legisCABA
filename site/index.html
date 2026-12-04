@@ -31,10 +31,11 @@
   <link rel="stylesheet" href="assets/landing.css?v=20261106-seis">
   <link rel="stylesheet" href="assets/loading.css?v=20261106">
   <link rel="stylesheet" href="assets/sessions.css?v=20261106">
+  <link rel="stylesheet" href="assets/lobby.css?v=20261204-sankey-paleta">
   <link rel="stylesheet" href="assets/commissions.css?v=20261203-beeswarm">
   <script defer src="assets/vendor/d3.v7.min.js"></script>
   <script type="module" src="assets/share-charts.mjs?v=20261203-beeswarm"></script>
-  <script type="module" src="assets/app.mjs?v=20261203-acerca"></script>
+  <script type="module" src="assets/app.mjs?v=20261204-lobby-sankey-paleta"></script>
 </head>
 <body>
 <a class="skip" href="#contenido">Saltar al contenido</a>
@@ -43,7 +44,7 @@
   <div class="masthead-note">Monitoreo de la legislatura<br><span>de la Ciudad de Buenos Aires</span></div>
   <span class="edition">Ciclo iniciado el 10.12.2023</span>
 </header>
-<div class="navline"><nav class="wrap" aria-label="Secciones"><a href="#inicio" aria-current="page">Inicio</a><a href="#panorama">Panorama</a><a href="#legisladores">Legisladores</a><a href="#proyectos">Proyectos</a><a href="#red">Red de legisladores</a><a href="#votaciones">Oficialómetro</a><a href="#comisiones">Comisiones</a><a href="#sesiones">Sesiones</a><a href="#metodologia">Acerca de</a></nav></div>
+<div class="navline"><nav class="wrap" aria-label="Secciones"><a href="#inicio" aria-current="page">Inicio</a><a href="#panorama">Panorama</a><a href="#legisladores">Legisladores</a><a href="#proyectos">Proyectos</a><a href="#red">Red de legisladores</a><a href="#votaciones">Oficialómetro</a><a href="#comisiones">Comisiones</a><a href="#lobby">Lobby</a><a href="#sesiones">Sesiones</a><a href="#metodologia">Acerca de</a></nav></div>
 <main id="contenido" class="wrap" tabindex="-1">
   <section id="view-inicio" class="view landing" aria-labelledby="landing-title">
     <header class="landing-intro">
@@ -138,6 +139,8 @@
     </section>
 
     <section id="view-sesiones" class="view" hidden></section>
+    <section id="view-lobby" class="view" hidden></section>
+
     <section id="view-comisiones" class="view" hidden></section>
 
     <section id="view-votaciones" class="view" hidden>

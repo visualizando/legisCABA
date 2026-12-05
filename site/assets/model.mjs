@@ -4,7 +4,15 @@ export const categories = [
   {id:'declaracion',label:'Declaraciones',short:'Declaración',color:'#617a52'},
   {id:'resolucion',label:'Otras resoluciones',short:'Otra resolución',color:'#806b84'},
 ];
+export const projectTypeFilters = categories.map(category => ({...category, label: category.label.replace(/\*$/, '')}));
+
 export const normalize = s => String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+export const politicalSpaces = data => new Map(data.grupos_visuales.map(space => [space.id, space]));
+export function politicalSpaceLookup(data) {
+  const spaces = politicalSpaces(data);
+  const spaceIdsByBlock = new Map(Object.entries(data.bloques_por_espacio).map(([name, id]) => [normalize(name), id]));
+  return name => spaces.get(spaceIdsByBlock.get(normalize(name))) ?? spaces.get('otros');
+}
 export const signers = p => [...new Set([p.autor.id,...p.cofirmantes.map(c=>c.id)].filter(Boolean))];
 export const filterProjects = (projects,year='all',category='all') => projects.filter(p=>(year==='all'||p.fecha.startsWith(year))&&(category==='all'||p.categoria===category));
 export function personStats(projects,id){

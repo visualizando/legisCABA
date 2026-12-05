@@ -39,6 +39,12 @@ assert count==1, 'No se encontró el HTML del atlas en el módulo'
 module_path.write_text(module,encoding='utf-8')
 
 css=re.search(r'<style>(.*?)</style>',template,re.S).group(1)
+# Use the site's shared controls while retaining the standalone atlas layout.
+css=css.replace('.toolbar select{max-width:230px;font-size:13px}', '.toolbar select{max-width:230px}')
+css=css.replace('.toolbar select{font-size:16px;max-width:100%}', '.toolbar select{max-width:100%}')
+css=css.replace('.search-section input{width:100%;font-size:16px;margin-top:6px}', '.search-section input{width:100%;margin-top:6px}')
+css=re.sub(r'\.check(?: input)?\{[^{}]*\}', '', css)
+
 skip={':root','*','body','button','input','select','button:active',':focus-visible','a','.wrap','.brand','.brand strong','.brand strong span','.eyebrow','h1','h2','h3','p','label','.skip','.skip:focus'}
 def scoped(text):
     result=[];pos=0
@@ -68,16 +74,13 @@ overrides='''
 #project-atlas .intro p.atlas-cut{font-size:12px;margin-top:4px}
 #project-atlas .eyebrow{font-size:10px;letter-spacing:1.3px;text-transform:uppercase;color:var(--muted);margin:0 0 6px;line-height:1.4}
 #project-atlas .section-tools.toolbar{margin:0 0 16px;padding:0;gap:12px;align-items:end}
-#project-atlas .section-tools.toolbar label{font-size:11px;font-weight:400;gap:5px}
-#project-atlas .section-tools.toolbar select{min-height:34px;padding:6px 9px;font-size:13px;border-color:var(--line);border-radius:6px;background:transparent;font-weight:400}
-#project-atlas .section-tools.toolbar .check{flex-direction:row;align-items:center;min-height:34px;align-self:end}
+#project-atlas .section-tools.toolbar .check{align-self:end}
 #project-atlas .map-tools button,#project-atlas .back{min-height:34px;padding:6px 10px;font-size:12px;font-weight:400;border-radius:6px;border-color:var(--line);background:var(--paper);box-shadow:none}
 #project-atlas .sidebar{background:var(--surface)}
-#project-atlas .search-section input{min-height:34px;padding:6px 9px;font-size:13px;border:1px solid var(--line);border-radius:6px;background:transparent}
 #project-atlas .region-buttons button{background:transparent;border-color:var(--line);border-radius:6px}
 #project-atlas .aside-head h2{font-size:28px}
 #project-atlas .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(max-width:760px){#project-atlas .intro h2{font-size:30px}#project-atlas .section-tools.toolbar select,#project-atlas .search-section input{font-size:16px;min-height:40px}#project-atlas .map-tools button{min-height:40px}}
+@media(max-width:760px){#project-atlas .intro h2{font-size:30px}#project-atlas .map-tools button{min-height:40px}}
 #project-atlas .intro{padding:0 0 12px;display:block}#project-atlas .intro p{margin-top:6px;max-width:none}
 #project-atlas .layout{gap:8px}#project-atlas #atlas-map{height:clamp(320px,60vh,760px);min-height:320px;aspect-ratio:auto}
 #project-atlas .key{padding:4px 0;gap:12px;font-size:10px}

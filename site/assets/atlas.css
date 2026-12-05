@@ -1,11 +1,11 @@
 #project-atlas .intro{display:flex;justify-content:space-between;gap:26px;align-items:end;padding-block:25px 20px}
 #project-atlas .intro p{font-size:14px;max-width:620px;margin-top:10px;color:var(--muted)}
 #project-atlas .toolbar{display:flex;gap:14px;align-items:end;flex-wrap:wrap;padding-bottom:16px}
-#project-atlas .toolbar select{max-width:230px;font-size:13px}
+#project-atlas .toolbar select{max-width:230px}
 #project-atlas .toolbar .person{flex:1}
 #project-atlas .toolbar .person select{width:100%;max-width:290px}
-#project-atlas .check{display:flex;align-items:center;gap:7px;font-weight:400;min-height:42px}
-#project-atlas .check input{width:17px;height:17px;min-height:0;accent-color:var(--accent)}
+
+
 #project-atlas .layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px;align-items:start}
 #project-atlas .map-wrap{position:relative;border:1px solid #afc2bd;border-radius:7px;overflow:hidden;background:var(--sea)}
 #project-atlas #atlas-map{width:100%;display:block;aspect-ratio:1080/840;touch-action:none}
@@ -43,7 +43,7 @@
 #project-atlas .project-list small{display:block;font-size:10px;color:var(--muted);margin-bottom:4px}
 #project-atlas .project-list button.chosen{border-color:var(--accent);background:#f8ebe1}
 #project-atlas .search-section{border-top:1px solid var(--line);padding:16px 20px}
-#project-atlas .search-section input{width:100%;font-size:16px;margin-top:6px}
+#project-atlas .search-section input{width:100%;margin-top:6px}
 #project-atlas .results{display:grid;gap:5px;max-height:260px;overflow:auto}
 #project-atlas .results button{text-align:left;font-size:11px;margin-top:4px}
 #project-atlas .back{font-size:12px;border:0;background:transparent;padding:0;min-height:32px;text-decoration:underline;text-underline-offset:4px}
@@ -66,7 +66,7 @@
 #project-atlas .intro p{font-size:13px}
 #project-atlas .toolbar .person{flex-basis:100%}
 #project-atlas .toolbar label{max-width:100%}
-#project-atlas .toolbar select{font-size:16px;max-width:100%}
+#project-atlas .toolbar select{max-width:100%}
 #project-atlas .map-tools{top:8px;left:8px}
 #project-atlas .map-tools button{padding:7px 9px;min-height:38px;font-size:12px}
 #project-atlas .hint{display:none}
@@ -121,16 +121,16 @@
 #project-atlas .intro p.atlas-cut{font-size:12px;margin-top:4px}
 #project-atlas .eyebrow{font-size:10px;letter-spacing:1.3px;text-transform:uppercase;color:var(--muted);margin:0 0 6px;line-height:1.4}
 #project-atlas .section-tools.toolbar{margin:0 0 16px;padding:0;gap:12px;align-items:end}
-#project-atlas .section-tools.toolbar label{font-size:11px;font-weight:400;gap:5px}
-#project-atlas .section-tools.toolbar select{min-height:34px;padding:6px 9px;font-size:13px;border-color:var(--line);border-radius:6px;background:transparent;font-weight:400}
-#project-atlas .section-tools.toolbar .check{flex-direction:row;align-items:center;min-height:34px;align-self:end}
+
+
+#project-atlas .section-tools.toolbar .check{align-self:end}
 #project-atlas .map-tools button,#project-atlas .back{min-height:34px;padding:6px 10px;font-size:12px;font-weight:400;border-radius:6px;border-color:var(--line);background:var(--paper);box-shadow:none}
 #project-atlas .sidebar{background:var(--surface)}
-#project-atlas .search-section input{min-height:34px;padding:6px 9px;font-size:13px;border:1px solid var(--line);border-radius:6px;background:transparent}
+
 #project-atlas .region-buttons button{background:transparent;border-color:var(--line);border-radius:6px}
 #project-atlas .aside-head h2{font-size:28px}
 #project-atlas .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(max-width:760px){#project-atlas .intro h2{font-size:30px}#project-atlas .section-tools.toolbar select,#project-atlas .search-section input{font-size:16px;min-height:40px}#project-atlas .map-tools button{min-height:40px}}
+@media(max-width:760px){#project-atlas .intro h2{font-size:30px}#project-atlas .map-tools button{min-height:40px}}
 #project-atlas .intro{padding:0 0 12px;display:block}#project-atlas .intro p{margin-top:6px;max-width:none}
 #project-atlas .layout{gap:8px}#project-atlas #atlas-map{height:clamp(320px,60vh,760px);min-height:320px;aspect-ratio:auto}
 #project-atlas .key{padding:4px 0;gap:12px;font-size:10px}

@@ -1,19 +1,25 @@
-import {renderLobby} from './lobby.mjs?v=20261204-sankey-paleta';
-import {renderSessions} from './sessions.mjs?v=20261106';
-import {renderCommissions,renderMiniAgenda} from './commissions.mjs?v=20261203-beeswarm';
-import {categories,normalize,signers,filterProjects,personStats,makeGraph,partners,filterProfileProjects} from './model.mjs?v=20261014-filtros';
-import {bindCheckboxFilter,mountTypeFilter,checkedValues} from './checkbox-filter.mjs?v=20261016-explicacion';
-import {renderVotes} from './votes.mjs?v=20261106-loading';
-import {renderAtlas} from './atlas.mjs?v=20261203-padron';
+import {renderLobby} from './lobby.mjs?v=20261205-ux';
+import {renderSessions} from './sessions.mjs?v=20261205-ux';
+import {renderCommissions,renderMiniAgenda} from './commissions.mjs?v=20261205-ux';
+import {categories,normalize,politicalSpaceLookup,signers,filterProjects,personStats,makeGraph,partners,filterProfileProjects} from './model.mjs?v=20261205-ux';
+import {bindCheckboxFilter,mountTypeFilter,checkedValues} from './checkbox-filter.mjs?v=20261205-ux';
+import {renderVotes} from './votes.mjs?v=20261205-ux';
+import {renderAtlas} from './atlas.mjs?v=20261205-ux';
 import {loadingMarkup} from './loading.mjs';
+
+import {blockBadge,displayName} from './people-ui.mjs';
+import './share-charts.mjs?v=20261205-ux';
 
 const $ = selector => document.querySelector(selector);
 const fmt = n => new Intl.NumberFormat('es-AR').format(n);
 const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const displayName = name => name.split(',').map(s=>s.trim().toLocaleLowerCase('es-AR').replace(/(^|\s)\p{L}/gu,c=>c.toLocaleUpperCase('es-AR'))).join(', ');
 const cat = id => categories.find(c=>c.id===id);
 const group = person => dataset.grupos_visuales?.find(g=>g.id===person?.grupo_visual)||dataset.grupos.find(g=>g.id===person?.grupo)||{nombre:person?.bloque_referencia||'Bloque no disponible',color:'#727a77'};
-function groupBadge(person){const g=group(person);return `<span class="group-badge" style="--group:${g.color}"><i aria-hidden="true"></i>${esc(person.bloque_referencia||g.nombre)}</span>`;}
+function groupBadge(person){return blockBadge(person?.bloque_referencia,group(person).color);}
+function personBlock(person){
+  const space=group(person);
+  return `<div class="person-block">${groupBadge(person)}${person.activo?'':`<span>${esc(blockLabel(person))}</span>`}${space.nombre!==person.bloque_referencia?`<span>Espacio: ${esc(space.nombre)}</span>`:''}</div>`;
+}
 function avatar(person,profile=false){
   return `<span class="avatar${person.foto?' portrait':''}" aria-hidden="true">${esc(initials(person.nombre))}${person.foto?`<img src="${esc(person.foto)}" alt="" loading="${profile?'eager':'lazy'}" decoding="async" referrerpolicy="no-referrer">`:''}</span>`;
 }
@@ -24,7 +30,7 @@ function blockLabel(person){return person.bloque_referencia_nota||'Bloque de ref
 function groupLegend(target){$(target).innerHTML=(dataset.grupos_visuales||dataset.grupos.filter(g=>g.vigente)).filter(g=>!$('#active-only').checked||g.id!=='historicos').map(g=>`<span class="legend-item" style="--cat:${g.color}"><i aria-hidden="true"></i>${esc(g.nombre)}</span>`).join('');}
 const dateFmt = date => new Date(date+'T12:00:00').toLocaleDateString('es-AR',{day:'numeric',month:'short',year:'numeric'});
 const initials = name => name.split(',').map(s=>s.trim()[0]||'').join('').slice(0,2);
-let dataset, selected=[],visiblePeople=[],stats=new Map(),peopleById,route='inicio',personId=null;
+let dataset, selected=[],visiblePeople=[],stats=new Map(),peopleById,spaceForBlock,route='inicio',personId=null;
 let graph, graphZoom, networkSimulation, selectedNode=null;
 const pagination = {all:0,profile:0};
 const state = {year:'all',category:'all'};
@@ -150,7 +156,7 @@ function renderOverview(){
   $('#overview-metrics').innerHTML=metric(selected.length,'Proyectos presentados','Expedientes únicos')+metric(ids.size,'Legisladores con firmas','Autoría o coautoría')+metric(selected.filter(p=>p.sancion).length,'Con sanción','Indicador oficial del expediente')+metric(selected.filter(p=>p.sesiones.length).length,'Con registro en sesión','Presencia en asuntos considerados');
   const rows=categories.map(c=>({...c,value:selected.filter(p=>p.categoria===c.id).length}));
   categoriesChart('#type-chart',rows);monthlyChart();legend('#type-legend');
-  $('#type-chart-table').innerHTML=`<details><summary>Ver tabla</summary><table><thead><tr><th>Tipo</th><th>Proyectos</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.label}</td><td>${fmt(r.value)}</td></tr>`).join('')}</tbody></table></details>`;
+  $('#type-chart-table').innerHTML=`<table><caption>Proyectos por tipo</caption><thead><tr><th scope="col">Tipo</th><th scope="col">Proyectos</th></tr></thead><tbody>${rows.map(r=>`<tr><th scope="row">${r.label}</th><td>${fmt(r.value)}</td></tr>`).join('')}</tbody></table>`;
   const ranking=[...visiblePeople].sort((a,b)=>stats.get(b.id).author-stats.get(a.id).author||a.nombre.localeCompare(b.nombre,'es')).filter(p=>stats.get(p.id).author>0).slice(0,10),max=stats.get(ranking[0]?.id)?.author||1;
   $('#ranking').innerHTML=ranking.length?ranking.map((p,i)=>`<a class="rank-row" href="#ficha/${p.id}"><span class="rank-num">${String(i+1).padStart(2,'0')}</span><span class="rank-main">${esc(displayName(p.nombre))}<span class="rank-political">${groupBadge(p)}</span><span class="rank-bar" aria-hidden="true"><i style="width:${stats.get(p.id).author/max*100}%;background:${group(p).color}"></i></span></span><span class="rank-value">${fmt(stats.get(p.id).author)}</span></a>`).join(''):'<p class="empty">Sin autorías. Cambiá los filtros.</p>';
 }
@@ -171,7 +177,7 @@ function renderPeople(){
   $('#person-count').textContent=`${fmt(people.length)} legisladores`;
   $('#person-cards').innerHTML=people.length?people.map(p=>{
     const s=cardStats.get(p.id),max=Math.max(1,...s.types.map(t=>t.author+t.coauthor));
-    return `<article class="person-card" style="--group:${group(p).color}"><div class="card-block-band" style="color:${p.grupo_visual==='otros'?'#202726':'#fffdf4'}">${esc(p.bloque_referencia||group(p).nombre)}<span class="card-space">${esc(group(p).nombre)}</span></div><div class="person-top">${avatar(p)}<div><h2><a class="person-card-link" href="#ficha/${p.id}">${esc(displayName(p.nombre))}</a></h2>${(p.mandatos?.length?p.mandatos:p.mandato_actual?[p.mandato_actual]:[]).length?`<p class="card-term">${(p.mandatos?.length?p.mandatos:[p.mandato_actual]).map(t=>`${t.desde.slice(0,4)}–${t.hasta?t.hasta.slice(0,4):'actualidad'}`).join(' · ')}</p>`:''}${p.mandatos?.at(-1)?.bloque_ingreso&&p.mandatos.at(-1).bloque_ingreso!==p.bloque_referencia?`<p class="card-entry">Ingresó por ${esc(p.mandatos.at(-1).bloque_ingreso)}</p>`:''}</div></div><div class="card-numbers"><div class="card-metric"><span>Autorías</span><div class="card-metric-body"><strong>${fmt(s.author)}</strong>${monthlySpark(s.authored,'Autorías')}</div></div><div class="card-metric"><span>Coautorías</span><div class="card-metric-body"><strong>${fmt(s.coauthor)}</strong>${monthlySpark(s.coauthored,'Coautorías')}</div></div></div><div class="card-type-bars" title="Autorías y coautorías por tipo">${s.types.map(t=>`<div class="card-type-row"><span>${esc(t.id==='ley'?'Ley':t.id==='informes'?'Informes*':t.id==='declaracion'?'Declaraciones':'Otras resoluciones')}</span><div class="card-bar-track"><div class="card-bar-stack" style="width:${(t.author+t.coauthor)/max*100}%;--cat:${t.color}" title="${fmt(t.author)} autorías · ${fmt(t.coauthor)} coautorías"><i style="width:${t.author/(t.author+t.coauthor||1)*100}%"></i><i class="coauthor-segment" style="width:${t.coauthor/(t.author+t.coauthor||1)*100}%"></i><span class="card-bar-count">${fmt(t.author+t.coauthor)}</span></div></div></div>`).join('')}</div></article>`;
+    return `<article class="person-card"><div class="person-top">${avatar(p)}<div><h2><a class="person-card-link" href="#ficha/${p.id}">${esc(displayName(p.nombre))}</a></h2>${personBlock(p)}${(p.mandatos?.length?p.mandatos:p.mandato_actual?[p.mandato_actual]:[]).length?`<p class="card-term">${(p.mandatos?.length?p.mandatos:[p.mandato_actual]).map(t=>`${t.desde.slice(0,4)}–${t.hasta?t.hasta.slice(0,4):'actualidad'}`).join(' · ')}</p>`:''}${p.mandatos?.at(-1)?.bloque_ingreso&&p.mandatos.at(-1).bloque_ingreso!==p.bloque_referencia?`<p class="card-entry">Ingresó por ${esc(p.mandatos.at(-1).bloque_ingreso)}</p>`:''}</div></div><div class="card-numbers"><div class="card-metric"><span>Autorías</span><div class="card-metric-body"><strong>${fmt(s.author)}</strong>${monthlySpark(s.authored,'Autorías')}</div></div><div class="card-metric"><span>Coautorías</span><div class="card-metric-body"><strong>${fmt(s.coauthor)}</strong>${monthlySpark(s.coauthored,'Coautorías')}</div></div></div><div class="card-type-bars" title="Autorías y coautorías por tipo">${s.types.map(t=>`<div class="card-type-row"><span>${esc(t.id==='ley'?'Ley':t.id==='informes'?'Informes*':t.id==='declaracion'?'Declaraciones':'Otras resoluciones')}</span><div class="card-bar-track"><div class="card-bar-stack" style="width:${(t.author+t.coauthor)/max*100}%;--cat:${t.color}" title="${fmt(t.author)} autorías · ${fmt(t.coauthor)} coautorías"><i style="width:${t.author/(t.author+t.coauthor||1)*100}%"></i><i class="coauthor-segment" style="width:${t.coauthor/(t.author+t.coauthor||1)*100}%"></i><span class="card-bar-count">${fmt(t.author+t.coauthor)}</span></div></div></div>`).join('')}</div></article>`;
   }).join(''):'<p class="empty">Sin resultados. Cambiá los filtros.</p>';
   portraitFallbacks();
 }
@@ -188,16 +194,15 @@ function blockTimeline(person){
   if(!history.length)return '';
   const day=86400000,parse=s=>Date.parse(s+'T00:00:00Z');
   const start=Math.min(...history.map(b=>parse(b.desde))),end=Math.max(...history.map(b=>parse(b.hasta||dataset.hasta)+day));
-  const names=[...new Set(history.map(b=>b.bloque))],shades=names.map((_,i)=>d3.interpolateRgb(group(person).color,'#fffdf4')(i*.22));
   let cursor=start;const pieces=[];
   for(const b of history){const begin=parse(b.desde),finish=parse(b.hasta||dataset.hasta)+day;if(begin>cursor)pieces.push(`<div class="timeline-gap" style="flex:${begin-cursor}"></div>`);
-    pieces.push(`<div class="timeline-period" style="flex:${finish-begin};--period-color:${shades[names.indexOf(b.bloque)]}"><div class="timeline-strip" title="${dateFmt(b.desde)} — ${b.hasta?dateFmt(b.hasta):'sin fecha de fin'}"></div><p>${esc(b.bloque)}</p><span>${b.desde.slice(0,4)}–${b.hasta?b.hasta.slice(0,4):'actualidad'}</span></div>`);cursor=finish;}
-  return `<div class="block-timeline duration-blocks"><p class="timeline-title">Trayectoria por bloque</p><div class="timeline-scroll"><div class="timeline-periods">${pieces.join('')}</div></div></div>`;
+    pieces.push(`<div class="timeline-period" style="flex:${finish-begin};--period-color:${spaceForBlock(b.bloque).color}"><div class="timeline-strip" title="${dateFmt(b.desde)} — ${b.hasta?dateFmt(b.hasta):'sin fecha de fin'}"></div><p>${esc(b.bloque)}</p><span>${b.desde.slice(0,4)}–${b.hasta?b.hasta.slice(0,4):'actualidad'}</span></div>`);cursor=finish;}
+  return `<div class="block-timeline duration-blocks" id="profile-timeline"><p class="timeline-title">Trayectoria por bloque</p><div class="timeline-scroll"><div class="timeline-periods">${pieces.join('')}</div></div></div>`;
 }
 function renderProfile(){
   const p=peopleById.get(personId);if(!p){$('#profile-heading').innerHTML='<p class="empty">Ficha no disponible. Volvé al listado.</p>';$('#profile-metrics').innerHTML='';$('#profile-types').innerHTML='';$('#profile-partners').innerHTML='';$('#profile-projects').innerHTML='';return;}
   const s=stats.get(p.id);
-  $('#profile-heading').innerHTML=`<div class="profile-block-band" style="--group:${group(p).color};color:${p.grupo_visual==='otros'?'#202726':'#fffdf4'}">${esc(p.bloque_referencia)}<span class="card-space">${esc(group(p).nombre)}</span></div>${avatar(p,true)}<div><h2>${esc(displayName(p.nombre))}</h2>${groupBadge(p)}<p>${esc(blockLabel(p))}</p>${p.mandato_actual?`<p>Mandato vigente: ${p.mandato_actual.desde.slice(0,4)}–${p.mandato_actual.hasta.slice(0,4)}</p>`:''}${blockTimeline(p)}</div><a class="text-link action-link" href="${esc(p.url)}" target="_blank" rel="noopener">Ficha oficial ↗</a>`;
+  $('#profile-heading').innerHTML=`${avatar(p,true)}<div><h2>${esc(displayName(p.nombre))}</h2>${personBlock(p)}${p.mandato_actual?`<p>Mandato vigente: ${p.mandato_actual.desde.slice(0,4)}–${p.mandato_actual.hasta.slice(0,4)}</p>`:''}${blockTimeline(p)}</div><a class="text-link action-link" href="${esc(p.url)}" target="_blank" rel="noopener">Ficha oficial ↗</a>`;
   portraitFallbacks();
   profileMetricsChart(s);
   profileTypesChart('#profile-types',s.types,s);
@@ -209,11 +214,11 @@ function renderProfile(){
   renderProjects('#profile-projects',filterProfileProjects(s,{role:$('#profile-role').value,session:$('#profile-session').value,sanction:$('#profile-sanction').value,status:status.value}),'profile');
   document.title=`${displayName(p.nombre)} — LegisCABA`;
 }
-function authorLink(person){if(!peopleById.has(person.id))return esc(displayName(person.nombre));const p=peopleById.get(person.id);return `<span class="identified-person"><a href="#ficha/${person.id}">${esc(displayName(person.nombre))}</a> ${groupBadge(p)}</span>`;}
+function authorLink(person){if(!peopleById.has(person.id))return esc(displayName(person.nombre));const p=peopleById.get(person.id);return `<span class="identified-person person-identity"><a href="#ficha/${person.id}">${esc(displayName(person.nombre))}</a> ${groupBadge(p)}</span>`;}
 function groupedSignatures(signatures){
   const blocks=new Map();
   for(const person of signatures){const known=peopleById.get(person.id),block=known?.bloque_referencia||'Bloque no disponible';if(!blocks.has(block))blocks.set(block,{people:[],known});blocks.get(block).people.push(person);}
-  return [...blocks].map(([block,{people,known}])=>`<span class="signature-group">${people.map(p=>peopleById.has(p.id)?`<a href="#ficha/${p.id}">${esc(displayName(p.nombre))}</a>`:esc(displayName(p.nombre))).join(', ')} <span class="signature-block group-badge" style="--group:${group(known).color}"><i aria-hidden="true"></i>${esc(block)}</span></span>`).join(' · ');
+  return [...blocks].map(([block,{people,known}])=>`<span class="signature-group person-identity">${people.map(p=>peopleById.has(p.id)?`<a href="#ficha/${p.id}">${esc(displayName(p.nombre))}</a>`:esc(displayName(p.nombre))).join(', ')} ${blockBadge(block,group(known).color)}</span>`).join(' · ');
 }
 function projectHtml(p){
   const c=cat(p.categoria);
@@ -310,7 +315,7 @@ function renderNetworkDetail(){
   const person=peopleById.get(selectedNode),s=personStats(networkProjects(),selectedNode);
   const collabs=graph.allEdges.filter(e=>e.source===selectedNode||e.target===selectedNode).map(e=>({...peopleById.get(e.source===selectedNode?e.target:e.source),value:e.value})).sort((a,b)=>b.value-a.value);
   const top=collabs.slice(0,5);
-  $('#network-detail').innerHTML=`<div class="network-person-card" style="--group:${group(person).color}"><div class="card-block-band">${esc(person.bloque_referencia)}<span class="card-space">${esc(group(person).nombre)}</span></div><div class="network-person-summary">${avatar(person)}<div><h2>${esc(displayName(person.nombre))}</h2><p>${fmt(s.signed.length)} proyectos firmados</p></div><a href="#ficha/${person.id}" class="action-link">Ver ficha ↗</a></div></div><h3 class="network-partners-title">Cofirmantes frecuentes</h3><div class="partner-bars">${top.map(c=>`<button class="profile-partner" style="--shared-ratio:${c.value/(top[0]?.value||1)};--shared-color:${group(c).color}" type="button" data-node="${c.id}" aria-label="Explorar a ${esc(displayName(c.nombre))}"><span>${esc(displayName(c.nombre))}<small class="partner-political">${groupBadge(c)}</small></span><span>${fmt(c.value)}</span></button>`).join('')}</div><div class="network-detail-footer"><p>Incluye vínculos bajo el mínimo del gráfico.</p><button type="button" id="clear-node">Quitar selección</button></div>`;
+  $('#network-detail').innerHTML=`<div class="network-person-card"><div class="network-person-summary">${avatar(person)}<div><h2>${esc(displayName(person.nombre))}</h2>${personBlock(person)}<p>${fmt(s.signed.length)} proyectos firmados</p></div><a href="#ficha/${person.id}" class="action-link">Ver ficha ↗</a></div></div><h3 class="network-partners-title">Cofirmantes frecuentes</h3><div class="partner-bars">${top.map(c=>`<button class="profile-partner" style="--shared-ratio:${c.value/(top[0]?.value||1)};--shared-color:${group(c).color}" type="button" data-node="${c.id}" aria-label="Explorar a ${esc(displayName(c.nombre))}"><span>${esc(displayName(c.nombre))}<small class="partner-political">${groupBadge(c)}</small></span><span>${fmt(c.value)}</span></button>`).join('')}</div><div class="network-detail-footer"><p>Incluye vínculos bajo el mínimo del gráfico.</p><button type="button" id="clear-node">Quitar selección</button></div>`;
   $('#network-detail').querySelectorAll('[data-node]').forEach(b=>b.addEventListener('click',()=>{
     if(graph.nodes.some(n=>n.id===b.dataset.node))selectNetworkNode(b.dataset.node);else location.hash='ficha/'+b.dataset.node;
   }));
@@ -332,10 +337,10 @@ function render(){
   const activeLabel=$('#active-only').closest('label');(route==='legisladores'?$('#people-filters'):$('#global-filters')).append(activeLabel);document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='view-'+route);
   document.querySelectorAll('nav a').forEach(a=>{if(a.hash==='#'+(route==='ficha'?'legisladores':route))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   document.title=['inicio','panorama'].includes(route)?'LegisCABA — Monitor parlamentario':`${route==='red'?'Red de coautorías':route==='metodologia'?'Acerca de':route[0].toUpperCase()+route.slice(1)} — LegisCABA`;
-  if(route==='panorama')renderOverview();if(route==='legisladores')renderPeople();if(route==='ficha')renderProfile();if(route==='proyectos'){if(atlasVisible)renderAtlas($('#project-atlas'),peopleById);else renderAllProjects();}if(route==='red')renderNetwork();
+  if(route==='panorama')renderOverview();if(route==='legisladores')renderPeople();if(route==='ficha')renderProfile();if(route==='proyectos'){if(atlasVisible)renderAtlas($('#project-atlas'),peopleById,spaceForBlock);else renderAllProjects();}if(route==='red')renderNetwork();
   if(route==='votaciones')renderVotes(dataset);
   if(route==='lobby')renderLobby($('#view-lobby'),dataset,peopleById,{groupBadge,displayName,group});
-  if(route==='comisiones')renderCommissions();
+  if(route==='comisiones')renderCommissions(dataset);
   if(route==='sesiones')renderSessions();
   if(route==='inicio')renderMiniAgenda();
 }
@@ -374,8 +379,9 @@ async function init(){
     const response=await fetch('data/monitor.json',{cache:'no-cache'});if(!response.ok)throw new Error('No se pudo leer monitor.json');dataset=await response.json();
     if(!globalThis.d3)throw new Error('D3 no está disponible');
     peopleById=new Map(dataset.legisladores.map(p=>[p.id,p]));
+    spaceForBlock=politicalSpaceLookup(dataset);
     $('#person-group').insertAdjacentHTML('beforeend',dataset.grupos_visuales.map(g=>`<option value="visual:${g.id}">${esc(g.nombre)}</option>`).join('')+'<optgroup label="Bloques oficiales">'+dataset.grupos.map(g=>`<option value="${g.id}">${esc(g.nombre)}</option>`).join('')+'</optgroup>');
-    $('#group-mapping').innerHTML=`<details><summary>Ver nombres y colores oficiales</summary><div class="table-scroll"><table><thead><tr><th>Bloque de referencia</th><th>Identificación y color</th></tr></thead><tbody>${[...new Set(dataset.legisladores.map(p=>p.bloque_referencia))].sort().map(b=>{const p=dataset.legisladores.find(p=>p.bloque_referencia===b);return `<tr><td>${esc(b||'No disponible')}</td><td>${groupBadge(p)}</td></tr>`;}).join('')}</tbody></table></div></details>`;
+    $('#group-mapping').innerHTML=`<details><summary>Ver nombres y colores oficiales</summary><div class="table-scroll"><table><thead><tr><th>Bloque de referencia</th><th>Identificación y color</th></tr></thead><tbody>${[...new Set(dataset.legisladores.map(p=>p.bloque_referencia))].sort().map(b=>{const p=dataset.legisladores.find(p=>p.bloque_referencia===b);return `<tr><td>${esc(b||'No disponible')}</td><td>${blockBadge(group(p).nombre,group(p).color)}</td></tr>`;}).join('')}</tbody></table></div></details>`;
     const years=[...new Set(dataset.proyectos.map(p=>p.fecha.slice(0,4)))].sort().reverse();
     $('#year').insertAdjacentHTML('beforeend',years.map(y=>`<option value="${y}">${y}</option>`).join(''));
     $('#date-range').textContent=`Proyectos: ${dateFmt(dataset.desde)} — ${dateFmt(dataset.hasta)}`;

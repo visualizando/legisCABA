@@ -57,9 +57,12 @@ export async function renderSessions(){
     const color=d3.scaleOrdinal(types.slice().sort(d3.ascending),colors),latest=rows.at(-1)?.date;
     root.innerHTML=`<div class="sessions-monitor"><header><h2>Monitor de sesiones</h2><p>Cuándo sesiona la Legislatura porteña y cómo cambia su actividad desde ${years[0]}.</p><p class="note" id="sessions-source"></p></header>
       <div class="section-tools"><label>Tipo de sesión<select id="session-type"><option value="all">Todos los tipos</option>${types.map(t=>`<option value="${esc(t)}">${esc(pretty(t))}</option>`).join('')}</select></label><label>Año destacado<select id="session-highlight">${[...years].reverse().map(y=>`<option value="${y}">${y}</option>`).join('')}</select></label></div>
-      <figure><figcaption><h3>Cada punto es una sesión</h3><p>Fecha y tipo de sesión, ordenados por año calendario. La línea marca el ${date(today).replace(/ de \d{4}$/,'')}.</p></figcaption><div id="sessions-legend" class="sessions-legend"></div><div id="sessions-calendar" class="sessions-chart"></div><p id="sessions-calendar-readout" class="session-readout">Recorré el calendario para ver las fechas.</p><details><summary>Ver fechas y enlaces oficiales</summary><div id="sessions-records" class="table-scroll"></div></details></figure>
+      <figure><figcaption><h3>Cada punto es una sesión</h3><p>Fecha y tipo de sesión, ordenados por año calendario. La línea marca el ${date(today).replace(/ de \d{4}$/,'')}.</p></figcaption><div id="sessions-legend" class="sessions-legend"></div><div id="sessions-calendar" class="sessions-chart"></div><p id="sessions-calendar-readout" class="session-readout">Recorré el calendario para ver las fechas.</p><div class="session-record-finder">
+        <label class="session-date-picker">Buscar sesiones por fecha<input id="sessions-date" type="date" min="${rows[0].date}" max="${latest}" value="${latest}"></label>
+        <div id="sessions-records" aria-live="polite"></div>
+      </div></figure>
       <figure><figcaption><h3>El ritmo de cada año</h3><p>Sesiones acumuladas desde el 1 de enero. El año elegido se destaca en rojo; los grises van del más claro (años antiguos) al más oscuro (recientes).</p></figcaption><div id="sessions-years-legend" class="sessions-legend"></div><div id="sessions-cumulative" class="sessions-chart"></div><p id="sessions-cumulative-readout" class="session-readout">Seleccioná una trayectoria o recorré el gráfico para comparar.</p></figure>
-      <figure><figcaption><h3>Cuántas sesiones hubo por año</h3><p>Totales anuales; en amarillo desde 2008 (gobiernos del PRO). El año actual está en curso y el primer año de la serie puede ser parcial. Los números indican el máximo de cada período.</p></figcaption><div id="sessions-annual" class="sessions-chart session-annual-scroll"></div><details><summary>Ver totales anuales</summary><div id="sessions-annual-table"></div></details></figure>
+      <figure><figcaption><h3>Cuántas sesiones hubo por año</h3><p>Totales anuales; en amarillo desde 2008 (gobiernos del PRO). El año actual está en curso y el primer año de la serie puede ser parcial. Los números indican el máximo de cada período.</p></figcaption><div id="sessions-annual" class="sessions-chart session-annual-scroll"></div><div id="sessions-annual-table" class="sr-only"></div></figure>
       <figure><figcaption><h3>Sesiones por año y tipo</h3><p id="sessions-comparison-note"></p></figcaption><div class="sort-controls" role="group" aria-label="Período de comparación"><button type="button" data-session-mode="total" aria-pressed="false">Total del año</button><button type="button" data-session-mode="today" aria-pressed="true">Hasta el ${date(today).replace(/ de \d{4}$/,'')} de cada año</button></div><div id="sessions-bars-legend" class="sessions-legend"></div><div id="sessions-bars" class="sessions-chart"></div><p id="sessions-comparison-status" class="sr-only" role="status"></p><div id="sessions-bars-table" class="sr-only"></div></figure>
       <details class="session-method"><summary>Fuente y criterios</summary><p>Fuente: <a href="https://github.com/rusosnith/ScrapperTown" target="_blank" rel="noopener">ScrapperTown, de @rusosnith ↗</a>, que obtiene los registros públicos de la Legislatura mediante <a href="https://github.com/rusosnith/ScrapperTown/blob/main/scrape_sesiones.py" target="_blank" rel="noopener">su recolector de sesiones ↗</a>. <a href="${CSV_URL}" target="_blank" rel="noopener">Descargar CSV ↗</a>. Gráficos adaptados del <a href="https://observablehq.com/@rusosnith/sesiones-legislatura-caba" target="_blank" rel="noopener">notebook original ↗</a>.</p><p>El <a href="https://github.com/rusosnith/ScrapperTown/blob/main/.github/workflows/scraper_sesiones.yml" target="_blank" rel="noopener">workflow de origen ↗</a> está programado para el día 1 de cada mes a las 06:00 de Buenos Aires y admite ejecución manual. Su actualización automática consulta desde la última fecha guardada y conserva el histórico; no vuelve a consultar los años anteriores para detectar correcciones o publicaciones tardías.</p><p>Se cuenta una vez cada ID de sesión y se agrupa por el año calendario de la fecha, que puede diferir del año parlamentario. Se excluyen fechas futuras. Hasta hoy compara el mismo día y mes en todos los años, incluido el 29 de febrero cuando corresponde; no se desplaza el corte en años bisiestos.</p><p>La serie anual se divide en los cortes de cuatro años indicados en el eje. Los nombres identifican los gobiernos de cada período calendario; 2004–2007 incluye a Ibarra y Telerman, quien asumió en 2006. No son fechas exactas de asunción.</p><p>El acumulado cuenta sesiones por fecha, sin suavizar ni agrupar en intervalos. Los años y tipos sin sesiones conservan su valor cero. Una fecha con varios registros puede mostrar puntos superpuestos. La ausencia de registros no demuestra ausencia de actividad; el CSV no certifica cobertura completa.</p><p>La sección consulta directamente el CSV de ScrapperTown y usa una copia local si la descarga falla. La última sesión registrada no es la fecha de actualización del scraper.</p></details></div>`;
     const q=s=>root.querySelector(s);let mode='today';
@@ -67,13 +70,26 @@ export async function renderSessions(){
     q('#sessions-source').textContent=`${data.live?'CSV de ScrapperTown consultado al abrir esta sección.':`Copia de respaldo capturada el ${date(data.captured.slice(0,10))}; no se pudo consultar el CSV en vivo.`} Última sesión registrada: ${date(latest)}.`;
     const legend=types.map(t=>`<span><i style="background:${color(t)}" aria-hidden="true"></i>${esc(pretty(t))}</span>`).join('');
     q('#sessions-legend').innerHTML=legend;q('#sessions-bars-legend').innerHTML=legend;
+    const datePicker=q('#sessions-date');
+    function showRecords(){
+      if(!datePicker.value){
+        q('#sessions-records').innerHTML='<p class="note">Elegí una fecha para ver las sesiones.</p>';
+        return;
+      }
+      const type=q('#session-type').value;
+      const records=rows.filter(r=>r.date===datePicker.value&&(type==='all'||r.type===type));
+      q('#sessions-records').innerHTML=records.length?`<ul>${records.map(r=>`<li><a target="_blank" rel="noopener" href="https://www.legislatura.gob.ar/InfoSesion/${encodeURIComponent(r.id)}">${esc(pretty(r.type))} · Sesión ${esc(r.id)} ↗</a></li>`).join('')}</ul>`:
+        '<p class="note">Sin sesiones registradas para esa fecha y tipo.</p>';
+    }
+    datePicker.addEventListener('change',showRecords);
+
     function draw(){
       if(root.hidden||!root.clientWidth)return;
       const type=q('#session-type').value,highlight=Number(q('#session-highlight').value),selected=rows.filter(r=>type==='all'||r.type===type);
       const totals=annualCounts(rows,{today,type,years}),comparison=annualCounts(rows,{today,type,mode,years});
       // Calendar: a shared leap-year axis preserves month/day across all years.
       {
-        const h=years.length*23+68,{svg,width}=svgFor(q('#sessions-calendar'),h,'Sesiones por fecha y año; detalle disponible en la tabla siguiente');
+        const h=years.length*23+68,{svg,width}=svgFor(q('#sessions-calendar'),h,'Sesiones por fecha y año. Consultá los registros oficiales con el selector de fecha.');
         const x=d3.scaleUtc().domain([Date.UTC(2020,0,1),Date.UTC(2020,11,31)]).range([46,width-8]);
         const y=d3.scalePoint(years.slice().reverse(),[56,h-14]);
         for(const year of years)svg.append('line').attr('x1',46).attr('x2',width-8).attr('y1',y(year)).attr('y2',y(year)).attr('stroke','#eceeea');
@@ -84,9 +100,24 @@ export async function renderSessions(){
         dots.append('title').text(r=>`${date(r.date)} · ${pretty(r.type)}`);
         if(selected.length){
           const nearest=d3.Delaunay.from(selected,r=>x(r.day),r=>y(r.year));
-          svg.append('rect').attr('x',46).attr('y',47).attr('width',width-54).attr('height',h-47).attr('fill','transparent').on('pointermove',function(event){const [mx,my]=d3.pointer(event,this);const r=selected[nearest.find(mx,my)];q('#sessions-calendar-readout').textContent=`${date(r.date)} · ${pretty(r.type)} · Sesión ${r.id}`;});
+          const dateAt=event=>{
+            const [mx,my]=d3.pointer(event,svg.node());
+            return selected[nearest.find(mx,my)];
+          };
+          svg.append('rect').attr('x',46).attr('y',47).attr('width',width-54).attr('height',h-47)
+            .attr('fill','transparent').attr('data-export-ignore','')
+            .on('pointermove',event=>{
+              const r=dateAt(event);
+              q('#sessions-calendar-readout').textContent=`${date(r.date)} · ${pretty(r.type)} · Sesión ${r.id}`;
+            }).on('click',event=>{
+              datePicker.value=dateAt(event).date;
+              showRecords();
+            });
         }
-        q('#sessions-records').innerHTML=`<table><thead><tr><th scope="col">Fecha</th><th scope="col">Tipo</th><th scope="col">Sesión</th></tr></thead><tbody>${[...selected].reverse().map(r=>`<tr><th scope="row">${date(r.date)}</th><td>${esc(pretty(r.type))}</td><td><a target="_blank" rel="noopener" href="https://www.legislatura.gob.ar/InfoSesion/${encodeURIComponent(r.id)}">${esc(r.id)} ↗</a></td></tr>`).join('')}</tbody></table>`;
+        q('#sessions-calendar-readout').textContent=selected.length
+          ? 'Seleccioná un punto o elegí una fecha para ver los registros.'
+          : 'Sin sesiones para el tipo seleccionado.';
+        showRecords();
       }
       {
         const series=cumulativeSessions(rows,{today,type}),h=460,{svg,width}=svgFor(q('#sessions-cumulative'),h,'Sesiones acumuladas por año. Recorré las líneas o enfocalas con el teclado para identificar cada año.');

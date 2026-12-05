@@ -1,5 +1,8 @@
-import {bindCheckboxFilter,checkedValues} from './checkbox-filter.mjs';
-import {eligible,historical,upcoming,ranking,comparisonStats,swarmLayout,monthly,localNow} from './commissions-model.mjs?v=20261203-modalidad';
+import {bindCheckboxFilter,checkedValues} from './checkbox-filter.mjs?v=20261205-ux';
+import {eligible,historical,upcoming,ranking,comparisonStats,swarmLayout,monthly,localNow,commissionLeadership} from './commissions-model.mjs?v=20261205-presidencias';
+import {personAutocomplete} from './person-autocomplete.mjs?v=20261016-explicacion';
+import {politicalSpaceLookup} from './model.mjs?v=20261205-ux';
+import {blockBadge,displayName} from './people-ui.mjs';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pretty=s=>s.toLocaleLowerCase('es-AR').replace(/(^|\s)\p{L}/gu,c=>c.toLocaleUpperCase('es-AR'));
 const date=s=>new Date(s+'T12:00:00').toLocaleDateString('es-AR',{day:'numeric',month:'short',year:'numeric'});
@@ -97,20 +100,105 @@ function selectedSummary(groups,stats,selectedName){
     <p>${countLabel(count)}. ${positionText}${meanText}</p></div>`;
 }
 
-function commissionProfile(name,roster,capture,emptyMessage='La composición de esta comisión no está disponible en la captura oficial.',historicalNote=''){
+function commissionProfile(name,roster,capture,spaceForBlock,emptyMessage='La composición de esta comisión no está disponible en la captura oficial.',historicalNote=''){
   const members=roster?.integrantes||[];
   const authorities=members.filter(member=>member.cargo!=='Vocal');
-  const person=member=>`<a href="${officialPeople}${encodeURIComponent(member.id)}" target="_blank" rel="noopener">${esc(member.nombre)}</a>`;
+  const person=member=>`<a href="${officialPeople}${encodeURIComponent(member.id)}" target="_blank" rel="noopener">${esc(displayName(member.nombre))}</a>`;
   return `<div class="commission-profile-heading">
     <div><p class="note">Ficha de comisión</p><h3 id="commission-profile-title">${esc(pretty(name))}</h3></div>
     ${roster?`<a class="action-link" href="${esc(roster.fuente)}" target="_blank" rel="noopener">Ficha oficial ↗</a>`:''}
   </div>
   ${members.length?`<p class="note">${members.length} integrantes · Composición publicada al ${esc(date(capture))}</p>
-    ${authorities.length?`<dl class="commission-authorities">${authorities.map(member=>`<div><dt>${esc(member.cargo)}</dt><dd>${person(member)}${member.bloque?`<small>${esc(member.bloque)}</small>`:''}</dd></div>`).join('')}</dl>`:''}
+    ${authorities.length?`<dl class="commission-authorities">${authorities.map(member=>`<div><dt>${esc(member.cargo)}</dt><dd class="person-identity">${person(member)} ${blockBadge(member.bloque,spaceForBlock(member.bloque).color)}</dd></div>`).join('')}</dl>`:''}
     <details><summary>Ver los ${members.length} integrantes</summary>
       <div class="table-scroll"><table><thead><tr><th scope="col">Integrante</th><th scope="col">Cargo</th><th scope="col">Bloque</th><th scope="col">Desde</th></tr></thead>
-      <tbody>${members.map(member=>`<tr><th scope="row">${person(member)}</th><td>${esc(member.cargo)}</td><td>${esc(member.bloque||'—')}</td><td>${esc(member.desde)}</td></tr>`).join('')}</tbody></table></div>
+      <tbody>${members.map(member=>`<tr><th scope="row">${person(member)}</th><td>${esc(member.cargo)}</td><td>${blockBadge(member.bloque,spaceForBlock(member.bloque).color)}</td><td>${esc(member.desde)}</td></tr>`).join('')}</tbody></table></div>
     </details>`:`<p class="note">${emptyMessage}</p>${historicalNote}`}`;
+}
+
+async function renderLeadership(target, names, spaceForBlock) {
+  target.innerHTML = '<p class="note" role="status">Cargando composición…</p>';
+  try {
+    const {captura, comisiones} = await loadRosters();
+    const {chairs, covered, total, blocks} = commissionLeadership(comisiones, names);
+    if (!covered) {
+      target.innerHTML = '<p class="note">La captura disponible no identifica presidencias.</p>';
+      return;
+    }
+
+    const pct = new Intl.NumberFormat('es-AR', {style: 'percent', maximumFractionDigits: 1});
+    const shares = blocks.map(([block, count]) => ({
+      block, count, color: block === 'Bloque sin identificar' ? 'var(--muted)' : spaceForBlock(block).color,
+      label: `${block}: ${count} de ${covered} (${pct.format(count / covered)})`,
+    }));
+    const crossRoles = chairs.filter(person => person.viceChairs.some(role => !person.chairs.some(chair => chair.id === role.id)));
+    const link = role => `<a href="${esc(role.url)}" target="_blank" rel="noopener">${esc(pretty(role.name))}</a>`;
+    const list = (roles, showTitle = false) => roles.length
+      ? `<ul>${roles.map(role => `<li>${link(role)}${showTitle ? ` <small>${esc(role.title)}</small>` : ''}</li>`).join('')}</ul>`
+      : '<p class="note">Sin cargos registrados.</p>';
+
+    target.innerHTML = `
+      <p class="note">Composición al ${esc(date(captura))} · ${covered === total ? `${covered} presidencias` : `${covered} de ${total} presidencias identificadas`}.</p>
+      <figure class="commission-president-share" id="commission-presidencies">
+        <figcaption data-export-ignore><h3>Presidencias por bloque</h3></figcaption>
+        <div class="commission-president-bar" role="img" aria-label="${esc(shares.map(item => item.label).join('. '))}">
+          ${shares.map(item => `<span style="flex-grow:${item.count};--block-color:${esc(item.color)}" title="${esc(item.label)}"></span>`).join('')}
+        </div>
+        <ul class="commission-president-key">${shares.map(item => `<li><i aria-hidden="true" style="--block-color:${esc(item.color)}"></i>
+          <span>${esc(item.block)}</span> <strong>${item.count}</strong> <small>${pct.format(item.count / covered)}</small></li>`).join('')}</ul>
+      </figure>
+      <div class="commission-role-controls">
+        <div class="votes-person-control">
+          <label for="commission-president-person">Buscar legislador/a</label>
+          <div class="votes-person-input">
+            <input type="search" id="commission-president-person" placeholder="Buscar por nombre o apellido" autocomplete="off"
+              role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="commission-president-options">
+            <button type="button" aria-label="Quitar legislador seleccionado" id="commission-president-clear" hidden>×</button>
+          </div>
+          <ul id="commission-president-options" role="listbox" aria-label="Legisladores encontrados" hidden></ul>
+        </div>
+        <p class="note"><strong>${crossRoles.length} de ${chairs.length}</strong> también vicepresiden otra comisión.</p>
+      </div>
+      <div id="commission-president-roles" aria-live="polite"></div>
+      <details class="commission-president-directory"><summary>Ver todas las presidencias y sus cruces</summary>
+        <div class="table-scroll"><table><thead><tr><th scope="col">Legislador/a</th><th scope="col">Presidencias</th><th scope="col">Vicepresidencias</th></tr></thead>
+          <tbody>${chairs.map(person => `<tr><th scope="row" class="person-identity">${esc(displayName(person.name))} ${blockBadge(person.block,spaceForBlock(person.block).color)}</th>
+            <td><strong>${person.chairs.length}</strong>${list(person.chairs)}</td>
+            <td><strong>${person.viceChairs.length}</strong>${person.viceChairs.length ? list(person.viceChairs, true) : ''}</td></tr>`).join('')}</tbody>
+        </table></div>
+      </details>`;
+
+    const input = target.querySelector('#commission-president-person');
+    const clear = target.querySelector('#commission-president-clear');
+    const roles = target.querySelector('#commission-president-roles');
+    function draw(id) {
+      clear.hidden = !input.value;
+      const person = chairs.find(candidate => candidate.id === id);
+      if (!person) {
+        roles.replaceChildren();
+        return;
+      }
+      const color = person.block ? spaceForBlock(person.block).color : 'var(--muted)';
+      const roleRow = (label, items, showTitle = false) => `<div><dt>${label} <span>${items.length}</span></dt>
+        <dd>${items.length ? items.map(role => `${link(role)}${showTitle ? ` <small>(${esc(role.title)})</small>` : ''}`).join(' · ') : '—'}</dd></div>`;
+      roles.innerHTML = `${blockBadge(person.block,color)}
+        <dl class="commission-role-map">
+          ${roleRow('Preside', person.chairs)}
+          ${roleRow('Vicepreside', person.viceChairs, true)}
+        </dl>`;
+    }
+    const autocomplete = personAutocomplete(input, target.querySelector('#commission-president-options'), chairs, draw);
+    clear.addEventListener('click', () => {
+      autocomplete.clear();
+      input.focus();
+    });
+    const initial = crossRoles[0] ?? chairs[0];
+    input.value = initial.name;
+    draw(initial.id);
+  } catch {
+    target.innerHTML = '<p class="note" role="status">No se pudo cargar la composición de las comisiones.</p><button type="button">Reintentar</button>';
+    target.querySelector('button').addEventListener('click', () => renderLeadership(target, names, spaceForBlock));
+  }
 }
 
 function comparisonSwarm(target,tip,{groups,stats,commission,selectedName},selectCommission){
@@ -181,9 +269,8 @@ function meetingMix(groups,filters){
     </dd></div>`).join('')}</dl>`;
 }
 
-function comparisonTable(groups,commission){
-  return groups.map(g=>`<tr${g.id===commission?' class="commission-table-selected"':''}>
-    <th scope="row"><button type="button" data-commission="${esc(g.id)}" aria-pressed="${g.id===commission}">${esc(pretty(g.name))}</button></th>
+function comparisonTable(groups){
+  return groups.map(g=>`<tr><th scope="row">${esc(pretty(g.name))}</th>
     <td>${g.total}</td><td>${g.deputies}</td><td>${g.advisors}</td>
     <td>${g.scopes['1'].joint+g.scopes['2'].joint}</td></tr>`).join('');
 }
@@ -194,7 +281,7 @@ export async function renderMiniAgenda(){
   try{const data=await load();root.innerHTML=`<div class="commission-mini-heading"><h2>Próximas reuniones</h2><a href="#comisiones">Explorar comisiones →</a></div>${agenda(data,{},4)}`;root.dataset.ready='1';}
   catch{root.innerHTML='<h2>Próximas reuniones</h2><p>No se pudo cargar la agenda.</p><button type="button">Reintentar cargar agenda</button>';root.querySelector('button').onclick=renderMiniAgenda;}
 }
-export async function renderCommissions(){
+export async function renderCommissions(monitor){
   const root=document.querySelector('#view-comisiones');
   if(root.dataset.ready)return;
   root.innerHTML='<p role="status">Cargando historial de comisiones…</p>';
@@ -203,15 +290,19 @@ export async function renderCommissions(){
     const years=[...new Set(rows.filter(r=>r.fecha<=localNow().slice(0,10)).map(r=>r.fecha.slice(0,4)))].sort().reverse();
     const names=[...new Map(rows.map(r=>[r.agrupacion,r.nombre_comision])).entries()].sort((a,b)=>a[1].localeCompare(b[1],'es'));
     root.innerHTML=`<header class="commission-intro"><h2>El trabajo en comisiones</h2><p>Cuántas reuniones se convocan y qué viene en la agenda.</p></header><p class="note">Convocatorias publicadas de diputados y asesores, incluidas comisiones especiales y Labor Parlamentaria. La agenda no confirma realización ni asistencia.</p>
+      <section class="commission-leadership" aria-labelledby="commission-leadership-title">
+        <h2 id="commission-leadership-title">Quién preside las comisiones</h2>
+        <div id="commission-leadership"></div>
+      </section>
       <figure class="commission-activity"><figcaption><h3 id="commission-activity-title"></h3><p class="note">Convocatorias de diputados y asesores · todo el ciclo · primer y último año parciales</p></figcaption><div id="commission-activity-bars"></div><ul class="commission-activity-key" id="commission-activity-key"></ul><h3 id="commission-annual-title">Convocatorias por año</h3><div id="commission-activity-years"></div></figure>
       <div class="section-tools commission-filters">
         <label>Período estadístico<select id="commission-year"><option value="all">Todo el ciclo</option>${years.map(y=>`<option>${y}</option>`).join('')}</select></label>
         <label>Comisión<select id="commission-name"><option value="all">Todas las comisiones</option>${names.map(([id,n])=>`<option value="${esc(id)}">${esc(pretty(n))}</option>`).join('')}</select></label>
-        <fieldset class="commission-checkboxes" id="commission-type"><legend>Tipo de reunión</legend>
-          <div>${Object.entries(types).map(([id,name])=>`<label><input type="checkbox" value="${id}" checked> ${name}</label>`).join('')}</div>
+        <fieldset class="filter-options" id="commission-type"><legend>Tipo de reunión</legend>
+          ${Object.entries(types).map(([id,name])=>`<label><input type="checkbox" value="${id}" checked> ${name}</label>`).join('')}
         </fieldset>
-        <fieldset class="commission-checkboxes" id="commission-scope"><legend>Modalidad</legend>
-          <div>${Object.entries(scopes).map(([id,name])=>`<label><input type="checkbox" value="${id}" checked> ${name}</label>`).join('')}</div>
+        <fieldset class="filter-options" id="commission-scope"><legend>Modalidad</legend>
+          ${Object.entries(scopes).map(([id,name])=>`<label><input type="checkbox" value="${id}" checked> ${name}</label>`).join('')}
         </fieldset>
       </div>
       <p class="note" id="commission-capture"></p><p class="sr-only" role="status" id="commission-status"></p>
@@ -228,12 +319,12 @@ export async function renderCommissions(){
           <div id="commission-selected"></div>
           <div id="commission-mix"></div>
           <p class="note commission-scope-note">Las conjuntas surgen de las notas de agenda. «Sin mención de conjunta» aproxima las exclusivas.</p>
-          <details class="commission-activity-data"><summary>Ver todas las comisiones ordenadas por cantidad</summary>
-            <div class="table-scroll"><table class="commission-comparison-table">
+          <div class="sr-only" id="commission-ranking-data"><table>
+              <caption>Convocatorias por comisión</caption>
               <thead><tr><th scope="col">Comisión</th><th scope="col">Total</th><th scope="col">Diputados</th><th scope="col">Asesores</th><th scope="col">Conjuntas</th></tr></thead>
               <tbody id="commission-ranking"></tbody>
-            </table></div>
-          </details>
+            </table>
+          </div>
         </section>
         <aside class="commission-next" aria-labelledby="commission-next-title"><h3 id="commission-next-title">Próximas reuniones</h3><p class="note">La agenda usa los filtros de tipo, modalidad y comisión para las fechas futuras.</p><div id="commission-next"></div></aside>
       </div>
@@ -241,6 +332,8 @@ export async function renderCommissions(){
       <details class="commission-method"><summary>Cómo leer estos datos</summary><p>La carga comienza el ${date(data.desde)}. Las estadísticas incluyen convocatorias hasta la hora actual de Buenos Aires. Se excluyen actos protocolares, audiencias y actividades sin comisión identificada. Las comisiones especiales y Labor Parlamentaria sin ID de comisión se agrupan por el nombre publicado del originador.</p><p>Cada convocatoria cuenta una vez por ID, para la comisión principal publicada. Una convocatoria se marca como conjunta si sus notas indican que incluye un tramo con otra comisión. La categoría «Sin mención de conjunta» aproxima las exclusivas y «Sin detalle» indica que faltó el detalle diario para clasificarla.</p><p>La comparación incluye las comisiones con al menos una convocatoria de cualquier tipo en el período elegido. Pueden quedar en cero al filtrar por tipo o modalidad. Al elegir una comisión, su puesto usa los mismos filtros y el promedio del resto la excluye. Los meses sin convocatorias registradas se muestran en cero dentro del período cubierto. El año en curso es parcial. Los nombres corresponden a cada publicación y no prueban continuidad institucional entre períodos.</p><p>Un detalle diario está vacío en la primera carga. Su convocatoria se conserva desde el calendario mensual. El historial de cambios empieza con la primera captura. Se conservan versiones y observaciones en SQLite. Los registros que dejaron de aparecer en un rango actualizado se conservan en la base y quedan fuera de estas estadísticas.</p><p>Los temarios completos están enlazados en cada convocatoria. ${source}.</p></details>`;
     let limit=20;
     const q=s=>root.querySelector(s);
+    const spaceForBlock=politicalSpaceLookup(monitor);
+    renderLeadership(q('#commission-leadership'),new Map(names),spaceForBlock);
     let profileCommission;
     async function drawProfile(commission,name){
       if(commission===profileCommission)return;
@@ -252,16 +345,16 @@ export async function renderCommissions(){
         const history=commission==='originador:Comisión Especial de Cambio Climático'
           ? '<p class="note"><a href="https://www.legislatura.gob.ar/AgendaLCABADetalle/4721/29854">Convocatoria constitutiva del 30/4/2026</a> · <a href="https://www.legislatura.gob.ar/posts/se-constituyeron-las-comisiones-de-salud-y-cambio-climatico.html">Integración histórica de 2024</a></p>'
           : '';
-        target.innerHTML=commissionProfile(name,null,null,'La agenda identifica este organismo por nombre. La composición vigente no está verificada.',history);
+        target.innerHTML=commissionProfile(name,null,null,spaceForBlock,'La agenda identifica este organismo por nombre. La composición vigente no está verificada.',history);
         return;
       }
       target.innerHTML=`<h3 id="commission-profile-title">${esc(pretty(name))}</h3><p class="note" role="status">Cargando composición…</p>`;
       try{
         const data=await loadRosters();
-        if(commission===profileCommission)target.innerHTML=commissionProfile(name,data.comisiones[commission],data.captura);
+        if(commission===profileCommission)target.innerHTML=commissionProfile(name,data.comisiones[commission],data.captura,spaceForBlock);
       }catch{
         if(commission===profileCommission){
-          target.innerHTML=commissionProfile(name,null,null,'No se pudo cargar la composición.');
+          target.innerHTML=commissionProfile(name,null,null,spaceForBlock,'No se pudo cargar la composición.');
           profileCommission=undefined;
         }
       }
@@ -338,8 +431,8 @@ export async function renderCommissions(){
       q('#commission-metrics').innerHTML=comparisonMetrics(groups,stats);
       q('#commission-selected').innerHTML=selectedSummary(groups,stats,selectedName);
       q('#commission-mix').innerHTML=meetingMix(selectedName?groups.filter(g=>g.id===filters.commission):groups,filters);
-      q('#commission-ranking').innerHTML=comparisonTable(groups,filters.commission);
-      q('#commission-ranking').closest('details').hidden=!groups.length;
+      q('#commission-ranking').innerHTML=comparisonTable(groups);
+      q('#commission-ranking-data').hidden=!groups.length;
       q('#commission-status').textContent=`${countLabel(past.length)}. ${q('#commission-selected').textContent.trim()}`;
       drawSwarm();
       q('#commission-next').innerHTML=agenda(data,filters);
@@ -347,21 +440,11 @@ export async function renderCommissions(){
       q('#commission-more').hidden=past.length<=limit;
     }
     const resetAndDraw=()=>{limit=20;draw();};
-    root.querySelectorAll('select').forEach(select=>select.addEventListener('change',resetAndDraw));
-    for(const field of root.querySelectorAll('.commission-checkboxes')){
-      bindCheckboxFilter(field,()=>{
-        const checked=checkedValues(field);
-        for(const input of field.querySelectorAll('input')){
-          input.disabled=checked.length===1&&input.checked;
-        }
-        resetAndDraw();
-      });
+    root.querySelectorAll('.commission-filters select').forEach(select=>select.addEventListener('change',resetAndDraw));
+    for(const field of root.querySelectorAll('.commission-filters fieldset')){
+      bindCheckboxFilter(field,resetAndDraw);
     }
-    q('#commission-ranking').addEventListener('click',event=>{
-      const button=event.target.closest('button[data-commission]');
-      if(button)selectCommission(button.dataset.commission,event.currentTarget);
-    });
     q('#commission-more').onclick=()=>{limit+=20;draw();};
     draw();root.dataset.ready='1';
-  }catch(error){console.error(error);root.innerHTML='<h2>Comisiones</h2><p role="status">No se pudo cargar el historial. Revisá la conexión y volvé a intentarlo.</p><button type="button">Reintentar cargar comisiones</button>';root.querySelector('button').onclick=renderCommissions;}
+  }catch(error){console.error(error);root.innerHTML='<h2>Comisiones</h2><p role="status">No se pudo cargar el historial. Revisá la conexión y volvé a intentarlo.</p><button type="button">Reintentar cargar comisiones</button>';root.querySelector('button').onclick=()=>renderCommissions(monitor);}
 }

@@ -1,7 +1,8 @@
 import {lobbyProjects, lobbyRanking, lobbyIntervals, commissionProjects, median, flowStages, lobbyPaths} from './lobby-model.mjs?v=20261204-sankey-paleta';
-import {bindCheckboxFilter, checkedValues} from './checkbox-filter.mjs?v=20261016-explicacion';
-import {categories, normalize} from './model.mjs?v=20261014-filtros';
+import {bindCheckboxFilter, checkedValues} from './checkbox-filter.mjs?v=20261205-ux';
+import {projectTypeFilters, politicalSpaceLookup} from './model.mjs?v=20261205-ux';
 import {loadingMarkup} from './loading.mjs';
+import {blockBadge} from './people-ui.mjs';
 
 const fmt = new Intl.NumberFormat('es-AR');
 const percent = new Intl.NumberFormat('es-AR', {style: 'percent', maximumFractionDigits: 1});
@@ -58,8 +59,8 @@ function bindPager(toolbar, render) {
   };
 }
 
-const typeChecks = (id, all = false) => `<fieldset id="${id}" class="project-status-checks"><legend>Tipo de expediente</legend>
-  ${categories.map(category => `<label><input type="checkbox" value="${category.id}" ${all || category.id === 'ley' ? 'checked' : ''}> ${category.label.replace('*', '')}</label>`).join('')}
+const typeChecks = (id, all = false) => `<fieldset id="${id}" class="filter-options"><legend>Tipo de proyecto</legend>
+  ${projectTypeFilters.map(category => `<label><input type="checkbox" value="${category.id}" ${all || category.id === 'ley' ? 'checked' : ''}> ${category.label}</label>`).join('')}
 </fieldset>`;
 
 function renderFlow(target, projects, totalProjects, grouping) {
@@ -141,6 +142,8 @@ function renderFlow(target, projects, totalProjects, grouping) {
     );
   bands.attr('data-sanction', ribbon => ribbon.sanctioned)
     .style('fill', ribbon => grouping ? ribbon.origin.color || 'var(--muted)' : null);
+  bands.attr('tabindex', 0).attr('role', 'img').attr('aria-label', ribbon => ribbon.label)
+    .on('focus pointerenter click', (_, ribbon) => { target.querySelector('.lobby-flow-readout').textContent = ribbon.label; });
   bands.selectAll('title').data(ribbon => [ribbon.label]).join('title').text(label => label);
   update(bands).attr('d', ribbon => ribbon.shape).style('opacity', null);
 
@@ -164,7 +167,8 @@ function renderFlow(target, projects, totalProjects, grouping) {
   target.querySelector('.lobby-flow-total').textContent = `${fmt.format(projects.length)} expedientes presentados`;
   target.querySelector('.lobby-flow-scroll').hidden = !paths.length;
   target.querySelector('.lobby-flow-empty').hidden = Boolean(paths.length);
-  target.querySelector('.lobby-path-details').hidden = !paths.length;
+  target.querySelector('.lobby-path-data').hidden = !paths.length;
+  target.querySelector('.lobby-flow-readout').textContent = paths.length ? 'Seleccioná un recorrido para ver su cantidad.' : '';
   target.querySelector('tbody').innerHTML = paths.map(path => `<tr>${describe(path).map(label => `<td>${escape(label)}</td>`).join('')}
     <td>${fmt.format(path.count)}</td></tr>`).join('');
 }
@@ -192,6 +196,7 @@ function renderScatter(target, points, {heading, note, xLabel, yLabel, volume, o
     radius: bubbles ? Math.sqrt(Math.max(...group.map(point => point.size)) / maxSize) * 10 : 4.5,
     gradient: `${target.id}-color-${index}`,
   }));
+  const legend = new Map(points.map(point => [point.space,point.color]));
   target.innerHTML = `
     <h3>${heading}</h3>
     <p class="note">${note} Las líneas marcan las medianas (${fmt.format(middleX)} ${volume} y ${percent.format(middleY)} ${outcome}).</p>
@@ -214,6 +219,7 @@ function renderScatter(target, points, {heading, note, xLabel, yLabel, volume, o
           aria-label="${escape(label)}"><title>${escape(label)}</title></circle>`;
       }).join('')}
     </svg>
+    <div class="legend lobby-political-legend" role="group" aria-label="Espacios políticos">${[...legend].map(([space,color])=>blockBadge(space,color)).join('')}</div>
     <div class="lobby-quadrants" aria-label="Lectura de los cuadrantes">
       <small>Arriba izquierda · Menos ${volume}, mayor tasa</small><small>Arriba derecha · Más ${volume}, mayor tasa</small>
       <small>Abajo izquierda · Menos ${volume}, menor tasa</small><small>Abajo derecha · Más ${volume}, menor tasa</small>
@@ -230,9 +236,7 @@ function renderScatter(target, points, {heading, note, xLabel, yLabel, volume, o
 }
 
 function mount(view, monitor, people, commissions, votes, rosters, {groupBadge, displayName, group}) {
-  const spaces = new Map(monitor.grupos_visuales.map(space => [space.id, space]));
-  const spaceIdsByBlock = new Map(Object.entries(monitor.bloques_por_espacio).map(([name, id]) => [normalize(name), id]));
-  const spaceForBlock = name => spaces.get(spaceIdsByBlock.get(normalize(name))) ?? spaces.get('otros');
+  const spaceForBlock = politicalSpaceLookup(monitor);
   const {projects, meetings} = lobbyProjects(monitor, commissions, votes);
   const commissionNames = new Map(meetings.map(meeting => [meeting.agrupacion, meeting.nombre_comision]));
   const commissionOptions = [...commissionNames].sort((a, b) => a[1].localeCompare(b[1], 'es'));
@@ -259,19 +263,20 @@ function mount(view, monitor, people, commissions, votes, rosters, {groupBadge, 
         <p class="note"><strong class="lobby-flow-total" role="status"></strong> · El grosor de las bandas usa la misma escala al cambiar los filtros.</p>
         <p class="note">Cada ramal termina en el último hito registrado. Si falta un registro intermedio, el flujo pasa directo al siguiente.</p>
         <div class="table-scroll lobby-flow-scroll">
-          <svg class="lobby-flow" viewBox="0 0 645 332" role="img" aria-label="Flujo horizontal de expedientes por origen y último hito registrado">
+          <svg class="lobby-flow" viewBox="0 0 645 332" role="group" aria-label="Flujo de expedientes por origen y último hito registrado">
             <g class="lobby-flow-bands"></g>
             ${flowStages.map(({label}, stage) => `<text class="lobby-flow-heading" x="${12 + stage * 165}" y="14">${label}</text>`).join('')}
             <g class="lobby-flow-nodes"></g>
           </svg>
         </div>
         <p class="empty lobby-flow-empty" hidden>Sin expedientes para esta selección.</p>
-        <details class="lobby-path-details"><summary>Ver cantidades por recorrido</summary>
-          <div class="table-scroll"><table>
+        <p class="note lobby-flow-readout"></p>
+        <div class="sr-only lobby-path-data"><table>
+            <caption>Expedientes por recorrido</caption>
             <thead><tr>${flowStages.map(stage => `<th scope="col">${stage.label}</th>`).join('')}<th scope="col">Expedientes</th></tr></thead>
             <tbody></tbody>
-          </table></div>
-        </details>
+          </table>
+        </div>
       </div>
     </section>
     <div class="lobby-grid">
@@ -341,7 +346,7 @@ function mount(view, monitor, people, commissions, votes, rosters, {groupBadge, 
       <table aria-label="Ranking por proporción de proyectos con sanción">
         <thead><tr><th scope="col">Legislador</th><th scope="col">Sancionados / presentados</th><th scope="col" aria-sort="descending">Tasa</th></tr></thead>
         <tbody>${authors.map(author => `<tr>
-          <th scope="row"><a href="#ficha/${encodeURIComponent(author.id)}">${escape(displayName(author.name))}</a> ${groupBadge(people.get(author.id))}</th>
+          <th scope="row" class="person-identity"><a href="#ficha/${encodeURIComponent(author.id)}">${escape(displayName(author.name))}</a> ${groupBadge(people.get(author.id))}</th>
           <td>${fmt.format(author.sanctioned)} / ${fmt.format(author.total)}</td>
           <td>${rateBar(author.rate)}</td>
         </tr>`).join('')}</tbody>
@@ -364,7 +369,7 @@ function mount(view, monitor, people, commissions, votes, rosters, {groupBadge, 
     renderScatter(view.querySelector('#lobby-scatter'), authors.map(author => {
       const person = people.get(author.id);
       const space = group(person);
-      return {x: author.total, rate: author.rate, size: 1, color: space.color,
+      return {x: author.total, rate: author.rate, size: 1, color: space.color, space: space.nombre,
         detail: `${author.name} (${person.bloque_referencia || space.nombre}) · ${author.sanctioned} de ${author.total} con sanción (${percent.format(author.rate)})`};
     }), {heading: 'Volumen y tasa de sanción', note: 'El color sigue la agrupación política de Panorama para cada autor.',
       xLabel: 'Proyectos presentados', yLabel: '% con sanción', volume: 'proyectos', outcome: 'con sanción'});
@@ -416,7 +421,7 @@ function mount(view, monitor, people, commissions, votes, rosters, {groupBadge, 
       const president = rosters?.comisiones?.[row.id]?.integrantes.find(member => /^president[ea]$/i.test(member.cargo));
       const person = people.get(president?.id);
       const space = person ? group(person) : president?.bloque ? spaceForBlock(president.bloque) : group();
-      return {x: row.calls, rate: row.rate, size: row.total, color: space.color,
+      return {x: row.calls, rate: row.rate, size: row.total, color: space.color, space: space.nombre,
         detail: `${row.name} · ${row.calls} reuniones · ${row.reached} de ${row.total} en recinto (${percent.format(row.rate)}) · ${president ? `${president.nombre} (${president.bloque})` : 'Presidencia sin datos'}`};
     }), {heading: 'Reuniones y avance a recinto',
       note: 'El tamaño indica los expedientes en agenda. El color de la presidencia usa la misma agrupación política que Panorama. El gráfico incluye comisiones con expedientes identificados.',

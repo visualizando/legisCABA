@@ -82,7 +82,8 @@
 .lobby-flow rect { fill: var(--muted); }
 .lobby-ribbon { fill: var(--muted); opacity: .26; }
 .lobby-ribbon[data-sanction="true"] { fill: var(--accent); opacity: .55; }
-.lobby-ribbon:hover { opacity: .85; }
+.lobby-ribbon:is(:hover,:focus-visible) { opacity: .85; }
+.lobby-ribbon:focus-visible { stroke: var(--focus); stroke-width: 1px; }
 .lobby-flow-heading { font-size: 12px; font-weight: 700; fill: var(--ink); }
 .lobby-flow-label {
   font-size: 11px;
@@ -93,8 +94,9 @@
   stroke-width: 4px;
   stroke-linejoin: round;
 }
+.lobby-political-legend { padding-block: 6px 10px; }
 .lobby-quadrants { display: grid; gap: 8px 14px; grid-template-columns: 1fr 1fr; margin-bottom: 8px; max-width: 680px; }
 #lobby-commission-types { margin-top: 12px; }
 #lobby-ranking .lobby-track { margin-top: 4px; }
 #lobby-ranking td:last-child { min-width: 60px; }
-#lobby-ranking .group-badge { display: flex; }
+#lobby-ranking .group-badge { display: flex; margin-inline-start: 0; }

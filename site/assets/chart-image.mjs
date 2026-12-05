@@ -13,6 +13,10 @@ async function captureHtml(element){
   }
   const capture=await captureLibrary;
   return capture(element,{backgroundColor:paper,scale:Math.min(2,1440/element.clientWidth),logging:false,
+    onclone:(_,clone)=>{
+      const scrollArea=clone.closest('.timeline-scroll');
+      if(scrollArea)scrollArea.style.overflow='visible';
+    },
     ignoreElements:node=>node.matches('[data-share-tools], [data-export-ignore]') || (node.matches('.view,.person-card,.table-scroll') && !node.contains(element) && !element.contains(node))});
 }
 
@@ -33,6 +37,7 @@ async function captureSvg(svg){
   copy.setAttribute('width',box.width);
   copy.setAttribute('height',box.height);
   copy.style.backgroundColor=getComputedStyle(svg).backgroundColor;
+  copy.style.overflow='hidden';
   const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)],{type:'image/svg+xml;charset=utf-8'}));
   try{
     const image=new Image();image.src=url;await image.decode();return image;
@@ -56,13 +61,35 @@ function lines(ctx,value,width){
   return result;
 }
 
-export async function chartPng(element,{title,subtitle,footer='LegisCABA',extras=[],caption=[],url=location.href}){
+export async function chartPng(element,{title,subtitle,footer='LegisCABA',extras=[],caption=[],url=location.origin+location.pathname+location.hash}){
   const date=new Intl.DateTimeFormat('es-AR',{dateStyle:'long',timeZone:'America/Argentina/Buenos_Aires'}).format(new Date());
   const svg=element instanceof SVGSVGElement?element:element.querySelector(':scope > svg');
   const graphic=svg?await captureSvg(svg):await captureHtml(element);
   const canvas=document.createElement('canvas');
-  canvas.width=1440;canvas.height=graphic.height>graphic.width?1800:1080;
+  canvas.width=1440;
   const ctx=canvas.getContext('2d'),pad=56,width=canvas.width-pad*2;
+  const footerText=footer+' · Generado el '+date;
+  const legends=[];
+  for(const extra of extras.filter(Boolean)){
+    if(extra.clientWidth&&extra.clientHeight)legends.push(await captureHtml(extra));
+  }
+  const heights=legends.map(image=>Math.min(140,image.height*width/image.width));
+  const measure=(value,font,leading)=>{
+    ctx.font=font;
+    return lines(ctx,value,width).length*leading;
+  };
+  const titleFont='bold 46px Arial',subtitleFont='27px Arial',footerFont='22px Arial';
+  const captionBlocks=(await caption).filter(Boolean).map((value,index)=>{
+    const font=index===0?'bold 30px Arial':'26px Arial';
+    return {value,font,height:measure(value,font,34)};
+  });
+  const captionHeight=captionBlocks.length?16+captionBlocks.reduce((sum,item)=>sum+item.height,0):0;
+  const legendHeight=heights.reduce((sum,height)=>sum+height+10,0);
+  const headerHeight=measure(title,titleFont,54)+measure(subtitle,subtitleFont,34)+36;
+  const footerHeight=measure(footerText,footerFont,28)+measure(url,footerFont,28)+20;
+  const frameHeight=pad*2+headerHeight+footerHeight+captionHeight+legendHeight;
+  canvas.height=Math.ceil(Math.max(520,Math.min(8192,frameHeight+width*graphic.height/graphic.width+40)));
+
   ctx.fillStyle=paper;ctx.fillRect(0,0,canvas.width,canvas.height);
   ctx.fillStyle='#203a33';
   let y=pad;
@@ -70,23 +97,10 @@ export async function chartPng(element,{title,subtitle,footer='LegisCABA',extras
     ctx.font=font;ctx.textBaseline='top';
     for(const line of lines(ctx,value,width)){ctx.fillText(line,pad,y);y+=leading;}
   }
-  block(title,'bold 46px Arial',54);
-  y+=8;block(subtitle,'27px Arial',34);y+=28;
-  ctx.font='22px Arial';
-  const footerText=footer+' · Generado el '+date;
-  const bottom=canvas.height-pad-28*(lines(ctx,url,width).length+lines(ctx,footerText,width).length)-20;
-  const legends=[];
-  for(const extra of extras.filter(Boolean)){
-    if(extra.clientWidth&&extra.clientHeight)legends.push(await captureHtml(extra));
-  }
-  const heights=legends.map(image=>Math.min(90,image.height*width/image.width));
-  const captionBlocks=(await caption).map((value,index)=>{
-    const font=index===0?'bold 30px Arial':'26px Arial';
-    ctx.font=font;
-    return {value,font,height:lines(ctx,value,width).length*34};
-  });
-  const captionHeight=captionBlocks.length?16+captionBlocks.reduce((sum,item)=>sum+item.height,0):0;
-  const available=bottom-y-captionHeight-heights.reduce((a,b)=>a+b+10,0);
+  block(title,titleFont,54);
+  y+=8;block(subtitle,subtitleFont,34);y+=28;
+  const bottom=canvas.height-pad-footerHeight;
+  const available=bottom-y-captionHeight-legendHeight;
   const scale=Math.min(width/graphic.width,available/graphic.height);
   ctx.drawImage(graphic,pad+(width-graphic.width*scale)/2,y+(available-graphic.height*scale)/2,graphic.width*scale,graphic.height*scale);
   y+=available;
@@ -94,9 +108,9 @@ export async function chartPng(element,{title,subtitle,footer='LegisCABA',extras
     y+=16;
     captionBlocks.forEach(({value,font})=>block(value,font,34));
   }
-  legends.forEach((image,i)=>{const h=heights[i];ctx.drawImage(image,pad,y,image.width*h/image.height,h);y+=h+10;});
+  legends.forEach((image,i)=>{const h=heights[i],w=h*image.width/image.height;ctx.drawImage(image,pad+(width-w)/2,y,w,h);y+=h+10;});
   y=bottom+20;
-  block(footerText,'22px Arial',28);
-  block(url,'22px Arial',28);
+  block(footerText,footerFont,28);
+  block(url,footerFont,28);
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('No se pudo generar el PNG')),'image/png'));
 }

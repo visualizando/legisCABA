@@ -1,20 +1,24 @@
 import {compareOfficialism,filterBallots,annualSeries,personAnnualSeries,visibleBlockSeries,expandVoteTypes,groupPoliticalFamilies} from './votes-model.mjs?v=20261016-explicacion';
-import {mountTypeFilter,checkedValues} from './checkbox-filter.mjs?v=20261016-explicacion';
+import {mountTypeFilter,checkedValues} from './checkbox-filter.mjs?v=20261205-ux';
 import {personAutocomplete} from './person-autocomplete.mjs?v=20261016-explicacion';
-import {chartPng} from './chart-image.mjs';
-import {categories,normalize} from './model.mjs';
+import {categories,projectTypeFilters,normalize,politicalSpaces,politicalSpaceLookup} from './model.mjs?v=20261205-ux';
+import {blockBadge,displayName} from './people-ui.mjs';
 import {skeletonMarkup} from './loading.mjs';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>new Intl.NumberFormat('es-AR').format(n);
 const percent=n=>n===null?'Sin votos':new Intl.NumberFormat('es-AR',{style:'percent',maximumFractionDigits:1}).format(n);
-const voteTypes=[{id:'ley',label:'Proyectos de Ley'},{id:'informes',label:'Pedidos de informes'},{id:'declaracion',label:'Declaraciones'},{id:'otros',label:'Otros'}];
-let data,loading=false,page=0,currentIds,personId='',autocomplete,chartSeries=[],resizeTimer;
+const voteTypes=[...projectTypeFilters.filter(type=>type.id!=='resolucion'),{id:'otros',label:'Otros'}];
+let data,loading=false,page=0,currentIds,spaces=new Map(),spaceForBlock,personId='',autocomplete,chartSeries=[],resizeTimer;
 const size=20;
 const measure=()=>$('#votes-measure input:checked').value;
 const measureName=()=>measure()==='contested'?'Con disidencias':'Coincidencia general';
 export async function renderVotes(monitor){
-  if(monitor)currentIds=new Set(monitor.legisladores.filter(p=>p.activo).map(p=>p.id));
+  if(monitor){
+    currentIds=new Set(monitor.legisladores.filter(p=>p.activo).map(p=>p.id));
+    spaces=politicalSpaces(monitor);
+    spaceForBlock=politicalSpaceLookup(monitor);
+  }
   if(data){render();return;}
   if(loading)return;
   loading=true;$('#votes-state').hidden=false;$('#votes-state').textContent='Consultando la base de votaciones…';
@@ -24,7 +28,7 @@ export async function renderVotes(monitor){
     if(!response.ok)throw new Error('No se pudo leer la base');data=await response.json();
     const years=[...new Set(data.votaciones.map(v=>v.fecha.slice(0,4)))].sort().reverse();
     $('#votes-year').innerHTML=`<option value="all">${years.at(-1)} - actualidad</option>`+years.map(y=>`<option>${y}</option>`).join('');
-    autocomplete=personAutocomplete($('#votes-person'),$('#votes-person-options'),Object.entries(data.legisladores).map(([id,name])=>({id,name})).sort((a,b)=>a.name.localeCompare(b.name,'es')),id=>{personId=id;$('#votes-person-clear').hidden=!id;render();});
+    autocomplete=personAutocomplete($('#votes-person'),$('#votes-person-options'),Object.entries(data.legisladores).map(([id,name])=>({id,name:displayName(name)})).sort((a,b)=>a.name.localeCompare(b.name,'es')),id=>{personId=id;$('#votes-person-clear').hidden=!id;render();});
     $('#votes-person-clear').addEventListener('click',()=>autocomplete.clear());
     ['#votes-year','#votes-active','#votes-grouped'].forEach(id=>$(id).addEventListener('change',()=>{page=0;render();}));
     $('#votes-measure').addEventListener('change',render);
@@ -36,8 +40,6 @@ export async function renderVotes(monitor){
       $('#votes-types').querySelectorAll('input').forEach(input=>input.checked=true);
       $('#votes-list-scope').value='all';$('#votes-search').value='';$('#votes-measure input[value="general"]').checked=true;page=0;autocomplete.clear();
     });
-    $('#votes-download').addEventListener('click',()=>exportImage(false));
-    $('#votes-copy').addEventListener('click',()=>exportImage(true));
     window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(!$('#view-votaciones').hidden)drawTrend(chartSeries);},150);});
     $('#votes-controls').hidden=false;$('#votes-content').hidden=false;$('#votes-state').hidden=true;render();
   }catch(error){
@@ -49,16 +51,20 @@ export async function renderVotes(monitor){
 function filters(){return {year:$('#votes-year').value,types:expandVoteTypes(checkedValues('#votes-types')),
   reference:['119','86','83','7'],grouped:$('#votes-grouped').checked,
   activeIds:$('#votes-active').checked?currentIds:null};}
+const historicalSpaces = {
+  'pro-aliados':['7','83','86','119','120','123'],
+  peronismo:['108','118','124','41','87','25','44','84'],
+  ucr:['53','89','104','125'],
+  libertarios:['114','115','117','121','122','127'],
+  izquierda:['12','107','113','112','116','51','82','103']
+};
+
 function color(id){
-  if(id==='peronistas')return '#2488b4';
-  if(id==='izquierdas')return '#c73323';
+  const family=id==='peronistas'?'peronismo':id==='izquierdas'?'izquierda':null;
   const members=data.trayectorias?.[id]?.bloques||[id];
-  if(members.some(x=>['83','86','119','120','123'].includes(x)))return '#c38c0e';
-  if(members.some(x=>['108','118','124','41','87','25','44','84'].includes(x)))return '#2488b4';
-  if(members.some(x=>['53','89','104','125'].includes(x)))return '#d56947';
-  if(members.some(x=>['114','115','117','121','122','127'].includes(x)))return '#a65aa0';
-  if(members.some(x=>['12','107','113','112','116','51','82','103'].includes(x)))return '#c73323';
-  return '#65796c';
+  const knownSpace=spaceForBlock?.(data.bloques[id]);
+  const space=family || Object.keys(historicalSpaces).find(key=>members.some(member=>historicalSpaces[key].includes(member))) || knownSpace?.id;
+  return spaces.get(space)?.color || spaces.get('otros')?.color || '#727a77';
 }
 function render(){
   $('#votes-measure-note').textContent=measure()==='contested'?'Solo votaciones con disidencias entre afirmativos, negativos o abstenciones.':'Todas las votaciones seleccionadas, incluidos los consensos.';
@@ -66,21 +72,23 @@ function render(){
   const comparison=compareOfficialism(view,f),result=measure()==='contested'?comparison.contested:comparison.general;
   const annual=annualSeries(view,{...f,contested:measure()==='contested'});
   chartSeries=visibleBlockSeries(view,annual.series);
-  if(personId)chartSeries.push(personAnnualSeries(data,personId,{...f,contested:measure()==='contested'}));
+  if(personId){
+    const individual=personAnnualSeries(data,personId,{...f,contested:measure()==='contested'});
+    chartSeries.push({...individual,name:displayName(individual.name)});
+  }
   $('#votes-denominator').textContent=`${measureName()}: ${fmt(result.eligible)} votaciones comparables de ${fmt(result.ballots)} seleccionadas. ${fmt(result.withoutReference)} excluidas por empate o falta de referencia y ${fmt(result.inconsistent)} por inconsistencias. “No votó” entra en el denominador individual.`;
   const first=data.cobertura_anual?.find(y=>y.primera)?.primera||data.desde;
   $('#votes-history-note').textContent=`Toda la serie se calcula con nuestro scrapeo de votos oficiales, sin empalmar porcentajes precalculados. Primera votación recuperada: ${first}. ${first.slice(0,4)} y ${data.hasta.slice(0,4)} tienen cobertura parcial. Los filtros se aplican a todo el histórico. ${fmt(data.resumen.votaciones)} votaciones y ${fmt(data.resumen.votos)} registros individuales; consulta del ${new Date(data.actualizado).toLocaleDateString('es-AR')}.`;
   $('#votes-subtitle').textContent='Promedio de las tasas individuales de coincidencia con el PRO. Ordenado por coincidencia general; ambas medidas usan los mismos filtros.';
   $('#votes-ranking').innerHTML=comparison.rows.length?comparison.rows.map(g=>`<div class="vote-rank"><h4>${esc(g.name)}</h4>${rankMeasure(g,'General')}${rankMeasure(g.contested,'Con disidencias')}</div>`).join(''):'<p class="empty">No hay votos comparables con estos filtros.</p>';
-  $('#votes-quality').textContent=`Se conservan ${fmt(data.resumen.sin_bloque_historico)} registros sin bloque histórico identificado. ${fmt(data.resumen.totales_inconsistentes)} votaciones inconsistentes se excluyen del indicador. “Otros” reúne otras resoluciones, otros asuntos y registros sin categoría. Una votación con varios tipos seleccionados se cuenta una sola vez.`;
+  $('#votes-quality').textContent=`Se conservan ${fmt(data.resumen.sin_bloque_historico)} registros sin bloque histórico identificado. ${fmt(data.resumen.totales_inconsistentes)} votaciones inconsistentes se excluyen del indicador. Una votación con varios tipos seleccionados se cuenta una sola vez.`;
   drawTrend(chartSeries);renderContinuities();renderList();
 }
 function pointDetail(p){return p.blocks?`${fmt(p.matches)} coincidencias de ${fmt(p.total)} registros · ${p.blocks.join(' / ')}`:`${fmt(p.people)} ${p.people===1?'legislador':'legisladores'} · ${fmt(p.total)} registros`;}
 function drawTrend(series){
-  $('#votes-image-status').textContent='';
-  const root=d3.select('#votes-trend');root.selectAll('*').remove();
+  const root=d3.select('#votes-trend').attr('data-export-person',personId?displayName(data.legisladores[personId]):null);
+  root.selectAll('*').remove();
   const selected=series.filter(s=>s.points.length);
-  $('#votes-copy').disabled=$('#votes-download').disabled=!selected.length;
   renderAccessibleTable(selected);
   if(!selected.length){root.append('p').attr('class','empty').text('Sin votos comparables con los filtros seleccionados. Probá otro año o tipo, o desactivá “Solo legisladores actuales”.');return;}
   const years=selected.flatMap(s=>s.points.map(p=>p.year)),min=$('#votes-year').value==='all'?2015:Math.min(...years),max=Math.max(...years);
@@ -129,7 +137,7 @@ function drawTrend(series){
   for(const p of endpoints){
     const g=svg.append('g').attr('class','vote-endpoint').attr('data-series',p.s.id);labels.set(p.s.id,g);
     g.append('path').attr('d',`M${x(p.last.year)+6},${p.natural}L${w-m.right+10},${p.label}H${w-m.right+18}`).attr('stroke',p.c).attr('fill','none').attr('stroke-opacity',p.last.year<max?.25:.7).attr('stroke-dasharray',p.last.year<max?'2 4':null);
-    const text=g.append('text').attr('x',w-m.right+24).attr('y',p.label+4).attr('fill',p.c).attr('class','vote-series-label');
+    const text=g.append('text').attr('x',w-m.right+24).attr('y',p.label+4).attr('fill','var(--ink)').attr('class','vote-series-label');
     const limit=p.last.year<max?22:28;
     const name=p.s.name.length>limit?p.s.name.slice(0,limit-2)+'…':p.s.name;
     text.append('tspan').text(p.last.year<max?`${name} (${p.last.year})`:name);
@@ -153,24 +161,6 @@ function drawTrend(series){
 function renderAccessibleTable(series){
   $('#votes-years').innerHTML=`<table><caption>${esc(measureName())} · datos del gráfico</caption><thead><tr><th>Bloque o persona</th><th>Año</th><th>Coincidencia</th><th>Registros</th></tr></thead><tbody>${series.flatMap(s=>s.points.map(p=>`<tr><th scope="row">${esc(s.name)}</th><td>${p.year}</td><td>${percent(p.rate)}</td><td>${fmt(p.total)}</td></tr>`)).join('')}</tbody></table>`;
 }
-function pngForChart(){
-  const context=[$('#votes-year').selectedOptions[0].textContent,checkedValues('#votes-types').map(id=>voteTypes.find(t=>t.id===id).label).join(', '),$('#votes-active').checked?'Solo legisladores actuales':'Todos los legisladores',$('#votes-grouped').checked?'Agrupado por espacio político':'Bloques originales',personId?data.legisladores[personId]:null].filter(Boolean).join(' · ');
-  return chartPng($('#votes-trend svg'),{title:`El oficialómetro · ${measureName()}`,subtitle:context,footer:'LegisCABA · Fuente: Legislatura CABA · Idea original: Andy Tow'});
-}
-async function exportImage(copy){
-  const button=$(copy?'#votes-copy':'#votes-download');button.disabled=true;$('#votes-image-status').textContent='Generando PNG…';
-  try{
-    if(copy){
-      if(!navigator.clipboard?.write||!window.ClipboardItem)throw new Error('clipboard');
-      await navigator.clipboard.write([new ClipboardItem({'image/png':pngForChart()})]);
-      $('#votes-image-status').textContent='Imagen copiada al portapapeles.';
-    }else{
-      const blob=await pngForChart(),url=URL.createObjectURL(blob),link=document.createElement('a');
-      link.href=url;link.download=`oficialometro-${measure()}-${$('#votes-year').value}.png`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-      $('#votes-image-status').textContent='Imagen PNG descargada.';
-    }
-  }catch(error){$('#votes-image-status').textContent=copy?'No se pudo copiar la imagen. Usá “compartir”.':'No se pudo generar la imagen. Volvé a intentarlo.';}finally{button.disabled=false;}
-}
 function rankMeasure(row,label){
   return `<div class="vote-measure"><div class="vote-rank-label"><span>${label}</span><strong>${row?percent(row.rate):'Sin votos comparables'}</strong></div><div class="vote-track" aria-hidden="true">${row?`<i style="width:${row.rate*100}%;background:${color(row.id)}"></i>`:''}</div><p>${row?`${fmt(row.people)} ${row.people===1?'legislador':'legisladores'} · ${fmt(row.ballots)} votaciones · ${fmt(row.total)} registros · ${fmt(row.nonvotes)} “no votó”`:'Sin registros para calcular esta medida con los filtros seleccionados.'}</p></div>`;
 }
@@ -182,6 +172,6 @@ function renderList(){
   const contested=$('#votes-list-scope').value==='contested';
   const rows=filterBallots(data,{...f,contested}).filter(b=>(!f.activeIds||b.votos.some(v=>f.activeIds.has(v.legislador)))&&normalize(`${b.asunto} ${b.fecha} ${(b.proyectos||[]).map(p=>p.numero+' '+p.sumario).join(' ')}`).includes(term)).sort((a,b)=>b.fecha.localeCompare(a.fecha)||Number(b.id)-Number(a.id));
   page=Math.min(page,Math.max(0,Math.ceil(rows.length/size)-1));
-  $('#votes-list').innerHTML=`<div class="project-toolbar"><p>${fmt(rows.length)} ${rows.length===1?'votación':'votaciones'} nominales · ${contested?'con disidencias':'todas las seleccionadas'}${f.activeIds?' · detalle limitado al padrón actual':''}</p><div class="pagination"><button id="votes-prev" type="button" ${page===0?'disabled':''} aria-label="Votaciones anteriores">←</button><span>${page+1} / ${Math.max(1,Math.ceil(rows.length/size))}</span><button id="votes-next" type="button" ${(page+1)*size>=rows.length?'disabled':''} aria-label="Votaciones siguientes">→</button></div></div>`+rows.slice(page*size,(page+1)*size).map(b=>`<details class="vote-detail"><summary><span>${esc(b.fecha)} · ${esc(b.asunto)}</span><small>${b.positivos} afirmativos · ${b.negativos} negativos · ${b.abstenciones} ${b.abstenciones===1?'abstención':'abstenciones'} · ${(b.categorias||[]).map(c=>esc(categories.find(x=>x.id===c)?.short||c)).join(' / ')||'Sin categoría'}</small></summary>${(b.proyectos||[]).map(p=>`<p>${esc(p.numero)} · ${esc(p.tipo)} · ${esc(p.sumario)}</p>`).join('')}<p><a href="https://parlamentaria.legislatura.gob.ar/pages/sesion_votaciones.aspx?IdSesion=${encodeURIComponent(b.sesion)}" target="_blank" rel="noopener">Ver sesión oficial ↗</a> · Votación ${esc(b.id)}</p><div class="table-scroll"><table><thead><tr><th scope="col">Legislador/a</th><th scope="col">Bloque en la fecha</th><th scope="col">Voto</th><th scope="col">Presencia informada</th></tr></thead><tbody>${b.votos.filter(v=>!f.activeIds||f.activeIds.has(v.legislador)).map(v=>`<tr><td>${esc(data.legisladores[v.legislador])}</td><td>${esc(data.bloques[v.bloque]||'Sin bloque histórico identificado')}</td><td>${esc(v.voto)}</td><td>${esc(v.presencia)}</td></tr>`).join('')}</tbody></table></div></details>`).join('');
+  $('#votes-list').innerHTML=`<div class="project-toolbar"><p>${fmt(rows.length)} ${rows.length===1?'votación':'votaciones'} nominales · ${contested?'con disidencias':'todas las seleccionadas'}${f.activeIds?' · detalle limitado al padrón actual':''}</p><div class="pagination"><button id="votes-prev" type="button" ${page===0?'disabled':''} aria-label="Votaciones anteriores">←</button><span>${page+1} / ${Math.max(1,Math.ceil(rows.length/size))}</span><button id="votes-next" type="button" ${(page+1)*size>=rows.length?'disabled':''} aria-label="Votaciones siguientes">→</button></div></div>`+rows.slice(page*size,(page+1)*size).map(b=>`<details class="vote-detail"><summary><span>${esc(b.fecha)} · ${esc(b.asunto)}</span><small>${b.positivos} afirmativos · ${b.negativos} negativos · ${b.abstenciones} ${b.abstenciones===1?'abstención':'abstenciones'} · ${(b.categorias||[]).map(c=>esc(categories.find(x=>x.id===c)?.short||c)).join(' / ')||'Sin categoría'}</small></summary>${(b.proyectos||[]).map(p=>`<p>${esc(p.numero)} · ${esc(p.tipo)} · ${esc(p.sumario)}</p>`).join('')}<p><a href="https://parlamentaria.legislatura.gob.ar/pages/sesion_votaciones.aspx?IdSesion=${encodeURIComponent(b.sesion)}" target="_blank" rel="noopener">Ver sesión oficial ↗</a> · Votación ${esc(b.id)}</p><div class="table-scroll"><table><thead><tr><th scope="col">Legislador/a</th><th scope="col">Bloque en la fecha</th><th scope="col">Voto</th><th scope="col">Presencia informada</th></tr></thead><tbody>${b.votos.filter(v=>!f.activeIds||f.activeIds.has(v.legislador)).map(v=>`<tr><td>${esc(displayName(data.legisladores[v.legislador]))}</td><td>${blockBadge(data.bloques[v.bloque]||'Sin bloque histórico identificado',color(v.bloque))}</td><td>${esc(v.voto)}</td><td>${esc(v.presencia)}</td></tr>`).join('')}</tbody></table></div></details>`).join('');
   $('#votes-prev').onclick=()=>{page--;renderList();};$('#votes-next').onclick=()=>{page++;renderList();};
 }

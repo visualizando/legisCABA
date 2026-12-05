@@ -106,3 +106,42 @@ export function monthly(rows,year,from,to){
     return {month,count:scopes.single+scopes.joint+scopes.unknown,scopes};
   });
 }
+
+export function commissionLeadership(rosters, names) {
+  const people = new Map();
+  const blocks = new Map();
+  let covered = 0;
+  for (const [id, roster] of Object.entries(rosters)) {
+    const members = roster.integrantes ?? [];
+    const presidents = new Map(members.filter(member => /^president[ea]$/i.test(member.cargo.trim()))
+      .map(member => [member.id, member]));
+    const president = presidents.size === 1 ? [...presidents.values()][0] : null;
+    const name = names.get(id) || `Comisión ${id}`;
+    const assignment = {id, name, url: roster.fuente};
+    if (president?.id) {
+      const block = president.bloque?.trim() || 'Bloque sin identificar';
+      blocks.set(block, (blocks.get(block) ?? 0) + 1);
+      covered++;
+    }
+    const viceChairs = members.filter(member => /^vicepresident[ea](?:\s|$)/i.test(member.cargo.trim()));
+    for (const member of [president, ...viceChairs]) {
+      if (!member?.id) continue;
+      if (!people.has(member.id)) people.set(member.id, {id: member.id, name: member.nombre, block: '', chairs: [], viceChairs: []});
+      const person = people.get(member.id);
+      const role = member === president ? 'chairs' : 'viceChairs';
+      if (role === 'chairs' || !person.block) person.block = member.bloque?.trim() || '';
+      if (!person[role].some(item => item.id === id)) person[role].push({...assignment, title: member.cargo});
+    }
+  }
+  const chairs = [...people.values()].filter(person => person.chairs.length)
+    .sort((a, b) => b.chairs.length - a.chairs.length || a.name.localeCompare(b.name, 'es'));
+  for (const person of chairs) {
+    for (const assignments of [person.chairs, person.viceChairs]) {
+      assignments.sort((a, b) => a.name.localeCompare(b.name, 'es'));
+    }
+  }
+  return {
+    chairs, covered, total: Object.keys(rosters).length,
+    blocks: [...blocks].sort(([a, countA], [b, countB]) => countB - countA || a.localeCompare(b, 'es')),
+  };
+}

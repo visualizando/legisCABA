@@ -1,10 +1,10 @@
-.commission-intro h2{font-size:clamp(1.8rem,3.5vw,2.6rem);margin-bottom:.4rem;letter-spacing:-.035em}.commission-intro p{font-size:1.1rem;margin-top:0}.commission-filters select{max-width:100%;width:100%}.commission-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:3rem;align-items:start}.commission-layout h3,.commission-history h3{font-size:1.25rem;margin:0 0 .75rem}.commission-track{display:block;height:6px;background:#e3e7e4;margin-top:.5rem}.commission-track i{display:block;height:100%;background:#245d78}.commission-agenda{list-style:none;padding:0;margin:1.25rem 0}.commission-meeting{display:grid;grid-template-columns:100px minmax(0,1fr);gap:1rem;padding:1rem 0;border-top:1px solid #d4dbd6}.commission-meeting time{font-size:.8rem;display:flex;flex-direction:column;gap:.4rem;font-variant-numeric:tabular-nums}.commission-meeting time span{color:#596461}.commission-meeting a{font-weight:600;font-size:.95rem}.commission-meeting p{font-size:.8rem;margin:.4rem 0 0;color:#596461}.commission-next{background:#e5eef2;border-inline-start:3px solid var(--ley);padding:1.3rem}.commission-history{margin:3rem 0}.commission-record{border-bottom:1px solid #d4dbd6;padding:.9rem 0}.commission-record summary{display:grid;grid-template-columns:145px minmax(0,1fr) 80px;gap:1rem;cursor:pointer;list-style:none;position:relative;padding-right:1rem;font-size:.9rem}.commission-record summary:after{content:'+';position:absolute;right:0}.commission-record[open] summary:after{content:'−'}.commission-record summary time,.commission-record small{color:#596461;font-size:.8rem}.commission-record>div{padding:.5rem 0 .5rem 1rem}.commission-notes{white-space:pre-line;font-size:.9rem;overflow-wrap:anywhere}.commission-history>button{margin-top:1.5rem}.commission-method{margin-bottom:3rem;max-width:800px}.commission-method summary{cursor:pointer}.commission-method p{font-size:.9rem;line-height:1.6}.commission-stale{font-size:.85rem;color:#784c20}.commission-mini{margin:3rem 0 1rem;padding:1.5rem 0;border-top:1px solid #aebbb2}.commission-mini-heading{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;flex-wrap:wrap}.commission-mini-heading h2{font-size:1.4rem;margin:0}.commission-mini .commission-agenda{display:grid;grid-template-columns:1fr 1fr;gap:0 2rem}.commission-mini .commission-meeting{grid-template-columns:95px minmax(0,1fr)}#view-comisiones :is(a,button,select,summary):focus-visible,.commission-mini :is(a,button):focus-visible{outline:3px solid #245d78;outline-offset:4px}
+.commission-intro h2{font-size:clamp(1.8rem,3.5vw,2.6rem);margin-bottom:.4rem;letter-spacing:-.035em}.commission-intro p{font-size:1.1rem;margin-top:0}.commission-filters select{max-width:100%;width:100%}.commission-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:3rem;align-items:start}.commission-layout h3,.commission-history h3{font-size:1.25rem;margin:0 0 .75rem}.commission-track{display:block;height:6px;background:#e3e7e4;margin-top:.5rem}.commission-track i{display:block;height:100%;background:#245d78}.commission-agenda{list-style:none;padding:0;margin:1.25rem 0}.commission-meeting{display:grid;grid-template-columns:100px minmax(0,1fr);gap:1rem;padding:1rem 0;border-top:1px solid #d4dbd6}.commission-meeting time{font-size:.8rem;display:flex;flex-direction:column;gap:.4rem;font-variant-numeric:tabular-nums}.commission-meeting time span{color:#596461}.commission-meeting a{font-weight:600;font-size:.95rem}.commission-meeting p{font-size:.8rem;margin:.4rem 0 0;color:#596461}.commission-next{background:#e5eef2;border-inline-start:3px solid var(--ley);padding:1.3rem}.commission-history{margin:3rem 0}.commission-record{border-bottom:1px solid #d4dbd6;padding:.9rem 0}.commission-record summary{display:grid;grid-template-columns:145px minmax(0,1fr) 80px;gap:1rem;cursor:pointer;list-style:none;position:relative;padding-right:1rem;font-size:.9rem}.commission-record summary:after{content:'+';position:absolute;right:0}.commission-record[open] summary:after{content:'−'}.commission-record summary time,.commission-record small{color:#596461;font-size:.8rem}.commission-record>div{padding:.5rem 0 .5rem 1rem}.commission-notes{white-space:pre-line;font-size:.9rem;overflow-wrap:anywhere}.commission-history>button{margin-top:1.5rem}.commission-method{margin-bottom:3rem;max-width:800px}.commission-method summary{cursor:pointer}.commission-method p{font-size:.9rem;line-height:1.6}.commission-stale{font-size:.85rem;color:#784c20}.commission-mini{margin:3rem 0 1rem;padding:1.5rem 0;border-top:1px solid #aebbb2}.commission-mini-heading{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;flex-wrap:wrap}.commission-mini-heading h2{font-size:1.4rem;margin:0}.commission-mini .commission-agenda{display:grid;grid-template-columns:1fr 1fr;gap:0 2rem}.commission-mini .commission-meeting{grid-template-columns:95px minmax(0,1fr)}
 @media(max-width:760px){.commission-layout{grid-template-columns:1fr;gap:2rem}.commission-record summary{grid-template-columns:1fr;gap:.35rem}.commission-mini .commission-agenda{grid-template-columns:1fr}}
 @media(max-width:380px){.commission-next{padding:1rem}}
 
-.commission-filters select{min-height:44px}.commission-record summary{min-height:44px;align-items:center}.commission-layout>*{min-width:0}@media(max-width:760px){.commission-filters select{min-width:0}.commission-meeting{grid-template-columns:90px minmax(0,1fr)}}
+.commission-record summary{min-height:44px;align-items:center}.commission-layout>*{min-width:0}@media(max-width:760px){.commission-filters select{min-width:0}.commission-meeting{grid-template-columns:90px minmax(0,1fr)}}
 
-.commission-activity{margin:1.5rem 0 1rem}.commission-activity h3{font-size:13px;font-weight:500;margin-bottom:3px}.commission-activity .note{font-size:11px}.commission-activity svg{display:block;width:100%;color:#667570;margin-top:8px}.commission-activity svg text{font-size:10px;fill:var(--muted);font-family:Arial,Helvetica,sans-serif}.commission-activity-data{font-size:11px;color:var(--muted)}.commission-activity-data summary{width:fit-content;padding-block:6px}.commission-layout{gap:2rem;margin-top:1.5rem}.commission-layout h3{font-size:15px;margin-bottom:5px}.commission-next{padding:1rem}.commission-next>.note{font-size:11px}.commission-next>div>p{font-size:12px}.commission-history{margin-top:2rem}
+.commission-activity{margin:1.5rem 0 1rem}.commission-activity h3{font-size:13px;font-weight:500;margin-bottom:3px}.commission-activity .note{font-size:11px}.commission-activity svg{display:block;width:100%;color:#667570;margin-top:8px}.commission-activity svg text{font-size:10px;fill:var(--muted);font-family:Arial,Helvetica,sans-serif}{font-size:11px;color:var(--muted)}{width:fit-content;padding-block:6px}.commission-layout{gap:2rem;margin-top:1.5rem}.commission-layout h3{font-size:15px;margin-bottom:5px}.commission-next{padding:1rem}.commission-next>.note{font-size:11px}.commission-next>div>p{font-size:12px}.commission-history{margin-top:2rem}
 @media(max-width:760px){.commission-activity{margin-top:1rem}.commission-layout{gap:1.5rem}}
 
 .commission-comparison {min-width:0}
@@ -51,9 +51,9 @@
 .commission-mix li,.commission-activity-key li {display:flex;align-items:center;gap:4px;font-size:11px;color:var(--muted)}
 .commission-mix li::before,.commission-activity-key li::before {content:"";width:9px;height:9px;background:var(--scope-pattern,var(--scope-color))}
 .commission-scope-note {margin-bottom:6px;font-size:11px}
-.commission-comparison-table :is(th,td) {padding:6px;font-size:11px}
-.commission-comparison-table tbody button {min-height:30px;padding:3px 0;text-align:left;border:0;background:transparent;font-size:11px}
-.commission-table-selected {background:var(--accent-bg)}
+{padding:6px;font-size:11px}
+{min-height:30px;padding:3px 0;text-align:left;border:0;background:transparent;font-size:11px}
+
 .commission-record summary small span {display:block;font-size:11px;line-height:1.3}
 .commission-record [data-scope="joint"] {color:var(--ley);font-weight:700}
 @media(min-width:761px){.commission-record summary{grid-template-columns:145px minmax(0,1fr) 150px}}
@@ -74,13 +74,13 @@
 
 #commission-activity-years {max-width:180px}
 #commission-activity-years svg text {font-size:12px}
-.commission-checkboxes {min-width:0;margin:0;padding:0;border:0}
-.commission-checkboxes legend {padding:0;font-size:11px;color:var(--muted)}
-.commission-checkboxes > div {display:flex;flex-wrap:wrap;column-gap:16px}
-.commission-checkboxes label {display:flex;flex-direction:row;align-items:center;gap:6px;width:auto;min-height:32px;font-size:12px}
-.commission-checkboxes input {margin:0;accent-color:var(--accent)}
-.commission-checkboxes input:focus-visible {outline:2px solid var(--focus);outline-offset:3px}
-.commission-checkboxes label:has(input:disabled) {cursor:default}
+{min-width:0;margin:0;padding:0;border:0}
+{padding:0;font-size:11px;color:var(--muted)}
+{display:flex;flex-wrap:wrap;column-gap:16px}
+{display:flex;flex-direction:row;align-items:center;gap:6px;width:auto;min-height:32px;font-size:12px}
+{margin:0;accent-color:var(--accent)}
+{outline:2px solid var(--focus);outline-offset:3px}
+{cursor:default}
 .commission-swarm:has(#commission-swarm:empty) figcaption {display:none}
 .commission-profile {
   margin-block:18px 24px;
@@ -93,9 +93,9 @@
 .commission-profile-heading h3 {font:24px/1.15 Georgia,serif;margin:2px 0 0}
 .commission-authorities {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:12px;margin:14px 0}
 .commission-authorities > div {border-inline-start:2px solid var(--line);padding-inline-start:10px}
-.commission-authorities dt,.commission-authorities small {font-size:11px;color:var(--muted)}
+.commission-authorities dt {font-size:11px;color:var(--muted)}
 .commission-authorities dd {margin:4px 0 0;font-size:14px;font-weight:700}
-.commission-authorities small {display:block;margin-top:3px;font-weight:400}
+
 .commission-profile summary {width:fit-content;min-height:32px;padding-block:6px;cursor:pointer;font-size:13px}
 .commission-profile table :is(th,td) {padding:8px;font-size:12px}
 
@@ -109,8 +109,8 @@
   background:#eef0ec;
 }
 .commission-filters > label {min-width:0}
-.commission-filters select {background:var(--paper)}
-.commission-checkboxes legend {margin-bottom:3px}
+
+{margin-bottom:3px}
 @media(max-width:480px){
   .section-tools.commission-filters {
     grid-template-columns:minmax(0, 1fr);
@@ -118,3 +118,43 @@
     padding:12px;
   }
 }
+
+.commission-leadership {
+  margin-block: 16px 20px;
+  border-block: 1px solid var(--line);
+  padding-block: 12px;
+}
+.commission-leadership h2 { font-size: clamp(24px, 3.5vw, 32px); margin-bottom: 6px; }
+.commission-president-share { margin: 14px 0 20px; }
+.commission-president-bar {
+  display: flex;
+  min-height: 16px;
+  gap: 1px;
+  margin-block: 8px 10px;
+}
+.commission-president-bar span { flex-basis: 0; min-width: 0; background: var(--block-color); }
+.commission-president-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+.commission-president-key li { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+.commission-president-key i { width: 8px; height: 8px; border-radius: 50%; background: var(--block-color); }
+.commission-role-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 6px 14px; }
+.commission-role-controls .votes-person-control { flex: 0 1 300px; min-width: min(100%, 220px); }
+.commission-role-controls p { margin-bottom: 3px; }
+#commission-president-roles { margin-top: 5px; }
+#commission-president-roles:empty { margin: 0; }
+.commission-role-map { display: grid; gap: 4px; margin: 4px 0; font-size: 13px; }
+.commission-role-map > div { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 5px; }
+.commission-role-map dt { font-weight: 700; }
+.commission-role-map dt span { color: var(--muted); margin-left: 3px; }
+.commission-role-map dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.commission-president-directory small { display: block; }
+.commission-president-directory ul { padding-left: 15px; margin: 4px 0 0; }
+.commission-president-directory summary { min-height: 36px; align-content: center; font-size: 13px; width: fit-content; }
+.commission-president-directory :is(th, td) { vertical-align: top; }

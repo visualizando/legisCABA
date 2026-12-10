@@ -76,9 +76,9 @@ export function median(values) {
 
 export function lobbyIntervals(projects) {
   return [
-    ['Presentación → agenda de comisión', 'fecha', 'agenda'],
-    ['Agenda de comisión → recinto', 'agenda', 'recinto'],
-    ['Presentación → recinto', 'fecha', 'recinto'],
+    ['De presentación a agenda de comisión', 'fecha', 'agenda'],
+    ['De agenda de comisión a recinto', 'agenda', 'recinto'],
+    ['De presentación a recinto', 'fecha', 'recinto'],
   ].map(([label, from, to]) => {
     const values = projects.filter(project => project[from] && project[to] && project[from] <= project[to])
       .map(project => days(project[from], project[to]));

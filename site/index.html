@@ -22,20 +22,21 @@
   <meta name="twitter:description" content="Qué votan, qué proponen y con quiénes trabajan. Explorá la Legislatura porteña con datos públicos.">
   <meta name="twitter:image" content="https://legiscaba.visualizando.ar/assets/social/card-v1.jpg">
   <meta name="twitter:image:alt" content="La Legislatura, para explorar: líneas de votos, nodos de la red y costas del atlas temático.">
-  <link rel="stylesheet" href="assets/style.css?v=20261205-ux">
+  <link rel="stylesheet" href="assets/style.css?v=20261210-controls">
   <link rel="stylesheet" href="assets/political.css">
   <link rel="stylesheet" href="assets/official-blocks.css">
-  <link rel="stylesheet" href="assets/compact.css?v=20261205-ux">
-  <link rel="stylesheet" href="assets/votes.css?v=20261205-ux">
-  <link rel="stylesheet" href="assets/atlas.css?v=20261205-ux">
+  <link rel="stylesheet" href="assets/compact.css?v=20261210-controls">
+  <link rel="stylesheet" href="assets/votes.css?v=20261210-controls">
+  <link rel="stylesheet" href="assets/atlas.css?v=20261210-controls">
   <link rel="stylesheet" href="assets/landing.css?v=20261106-seis">
   <link rel="stylesheet" href="assets/loading.css?v=20261106">
   <link rel="stylesheet" href="assets/sessions.css?v=20261106">
   <link rel="stylesheet" href="assets/lobby.css?v=20261210-lobby-layout">
-  <link rel="stylesheet" href="assets/commissions.css?v=20261205-ux">
+  <link rel="stylesheet" href="assets/commissions.css?v=20261210-controls">
   <script defer src="assets/vendor/d3.v7.min.js"></script>
-  <link rel="stylesheet" href="assets/interface.css?v=20261205-ux">
-  <script type="module" src="assets/app.mjs?v=20261210-lobby-layout"></script>
+  <link rel="stylesheet" href="assets/interface.css?v=20261210-controls">
+  <link rel="stylesheet" href="assets/icons.css?v=20261210-controls">
+  <script type="module" src="assets/app.mjs?v=20261210-controls"></script>
 </head>
 <body>
 <a class="skip" href="#contenido">Saltar al contenido</a>
@@ -97,22 +98,22 @@
   <div id="app" hidden>
     <section class="hero" id="page-intro"><div><p class="eyebrow" id="eyebrow"></p><h1 id="page-title">Panorama</h1><p class="intro" id="page-description"></p></div></section>
     <div id="project-view-controls" class="sort-controls project-views" role="group" aria-label="Vista de proyectos" hidden><button type="button" data-project-view="atlas" aria-pressed="true">Mapa temático</button><button type="button" data-project-view="listado" aria-pressed="false">Listado de proyectos</button></div>
-    <form class="filters" id="global-filters" aria-label="Filtrar la actividad"><label>Presentados en<select id="year"><option value="all">2023-actualidad</option></select></label><label>Tipo de proyecto<select id="category"><option value="all">Todos los tipos</option><option value="ley">Proyectos de ley</option><option value="informes">Pedidos de informes</option><option value="declaracion">Declaraciones</option><option value="resolucion">Otras resoluciones</option></select></label><label class="check"><input id="active-only" type="checkbox" checked> Solo legisladores actuales</label><button type="button" id="reset-filters" class="quiet">Restablecer filtros ↺</button><p id="filter-count" class="sr-only" role="status"></p></form>
+    <form class="filters" id="global-filters" aria-label="Filtrar la actividad"><label>Presentados en<select id="year"><option value="all">2023-actualidad</option></select></label><label>Tipo de proyecto<select id="category"><option value="all">Todos los tipos</option><option value="ley">Proyectos de ley</option><option value="informes">Pedidos de informes</option><option value="declaracion">Declaraciones</option><option value="resolucion">Otras resoluciones</option></select></label><label class="check"><input id="active-only" type="checkbox" checked> Solo legisladores actuales</label><button type="button" id="reset-filters" class="quiet" data-icon-after="reset">Restablecer filtros</button><p id="filter-count" class="sr-only" role="status"></p></form>
 
     <section id="view-panorama" class="view" hidden>
       <div class="metrics" id="overview-metrics"></div>
       <div class="section-heading"><div><h2>Proyectos</h2></div><p>Informes*: clasificación por sumario.</p></div>
       <div class="two-charts"><figure><figcaption><h3>Por tipo</h3><p>Proyectos únicos</p></figcaption><div id="type-chart" class="chart"></div><div id="type-chart-table" class="sr-only"></div></figure><figure><figcaption><h3>Por mes</h3><p>Último mes parcial</p></figcaption><div id="monthly-chart" class="chart"></div><div class="legend" id="type-legend"></div></figure></div>
-      <div class="section-heading"><div><h2>Autorías</h2></div><a href="#legisladores" class="text-link">Ver legisladores ↗</a></div>
+      <div class="section-heading"><div><h2>Autorías</h2></div><a href="#legisladores" class="text-link" data-icon-after="arrow-right">Ver legisladores</a></div>
       <p class="note">Diez mayores cantidades de autorías.</p><div id="ranking" class="ranking"></div>
       <div class="method-note">Sanción y sesión: registros oficiales. <a href="#metodologia">Ver definiciones</a>.</div>
     </section>
 
     <section id="view-legisladores" class="view" hidden>
-      <div class="section-tools" id="people-filters"><label class="search">Buscar legislador<input id="person-search" type="search" placeholder="Apellido, nombre o bloque" autocomplete="off"></label><label>Bloque<select id="person-group"><option value="all">Todos los bloques</option></select></label></div><div id="person-sort" class="sort-controls" role="group" aria-label="Ordenar fichas"><span>Ordenar</span><button type="button" data-sort="author" aria-pressed="true"><span aria-hidden="true">↓</span> Autorías</button><button type="button" data-sort="coauthor" aria-pressed="false"><span aria-hidden="true">↓</span> Coautorías</button><button type="button" data-sort="sanction" aria-pressed="false"><span aria-hidden="true">↓</span> Con sanción</button><button type="button" data-sort="name" aria-pressed="false"><span aria-hidden="true">↕</span> A–Z</button></div><p id="person-count" role="status" class="sr-only"></p><div id="person-cards" class="person-grid"></div>
+      <div class="section-tools" id="people-filters"><label class="search">Buscar legislador<input id="person-search" type="search" placeholder="Apellido, nombre o bloque" autocomplete="off"></label><label>Bloque<select id="person-group"><option value="all">Todos los bloques</option></select></label></div><div id="person-sort" class="sort-controls" role="group" aria-label="Ordenar fichas"><span>Ordenar</span><button type="button" data-sort="author" aria-pressed="true" data-icon-before="sort-down">Autorías</button><button type="button" data-sort="coauthor" aria-pressed="false" data-icon-before="sort-down">Coautorías</button><button type="button" data-sort="sanction" aria-pressed="false" data-icon-before="sort-down">Con sanción</button><button type="button" data-sort="name" aria-pressed="false">A–Z</button></div><p id="person-count" role="status" class="sr-only"></p><div id="person-cards" class="person-grid"></div>
     </section>
 
-    <a id="profile-back" href="#legisladores" class="text-link" hidden>← Volver a legisladores</a>
+    <a id="profile-back" href="#legisladores" class="text-link" data-icon-before="arrow-left" hidden>Volver a legisladores</a>
     <section id="view-ficha" class="view" hidden><div class="profile-heading" id="profile-heading"></div><div id="profile-metrics" class="profile-summary"></div>
       <div class="two-charts"><figure><figcaption><h2>Por tipo</h2><p>Autorías y coautorías</p></figcaption><div id="profile-types" class="chart"></div></figure><figure><figcaption><h2>Cofirmantes frecuentes</h2><p>Proyectos compartidos</p></figcaption><div id="profile-partners"></div></figure></div>
     </section>
@@ -138,7 +139,7 @@
     <section id="view-red" class="view" hidden>
       <header class="network-intro"><h2>El conexionódromo</h2><p>¿Cómo se relacionan entre sí los legisladores según las coautorías de proyectos?</p></header>
       <div class="network-controls"><fieldset id="network-types" class="filter-options"><legend>Tipo de proyecto</legend></fieldset><label>Vínculo mínimo<select id="edge-min"><option value="5">5 proyectos compartidos</option><option value="15" selected>15 proyectos compartidos</option><option value="30">30 proyectos compartidos</option><option value="60">60 proyectos compartidos</option></select></label><label>Modelo de vínculo<select id="edge-mode"><option value="all">Todas las firmas entre sí</option><option value="author">Autor/a con coautores</option></select></label></div>
-      <p class="note">Arrastrá los círculos para explorar la red. Cada uno representa un legislador. Las líneas conectan proyectos compartidos. El color indica el espacio político. Los grupos sin vínculos con la red principal se muestran aparte, según los filtros elegidos.</p><div class="network-layout"><div class="network-canvas"><div class="network-graph-tools"><button type="button" id="network-reset" class="quiet">Centrar red ↺</button><div class="zoom-buttons"><button type="button" id="zoom-in" aria-label="Acercar red">+</button><button type="button" id="zoom-out" aria-label="Alejar red">−</button></div></div><div id="network-stats" class="network-stats"></div><svg id="network" aria-label="Red de proyectos compartidos; seleccionar un nodo para explorar sus conexiones"></svg><div id="network-legend" class="legend"></div></div><aside class="network-detail" id="network-detail" aria-live="polite"></aside></div>
+      <p class="note">Arrastrá los círculos para explorar la red. Cada uno representa un legislador. Las líneas conectan proyectos compartidos. El color indica el espacio político. Los grupos sin vínculos con la red principal se muestran aparte, según los filtros elegidos.</p><div class="network-layout"><div class="network-canvas"><div class="network-graph-tools"><button type="button" id="network-reset" class="quiet" data-icon-after="reset">Centrar red</button><div class="zoom-buttons"><button type="button" id="zoom-in" aria-label="Acercar red" data-icon="plus"></button><button type="button" id="zoom-out" aria-label="Alejar red" data-icon="minus"></button></div></div><div id="network-stats" class="network-stats"></div><svg id="network" aria-label="Red de proyectos compartidos; seleccionar un nodo para explorar sus conexiones"></svg><div id="network-legend" class="legend"></div></div><aside class="network-detail" id="network-detail" aria-live="polite"></aside></div>
 
     </section>
 
@@ -148,7 +149,7 @@
     <section id="view-comisiones" class="view" hidden></section>
 
     <section id="view-votaciones" class="view" hidden>
-      <header class="votes-intro"><h2>El oficialómetro</h2><p>¿Cuánto coincide el voto de cada bloque con el bloque oficialista? <span>Idea original de <a href="https://decadavotada.andytow.com/oficialism-l.php" target="_blank" rel="noopener">Andy Tow ↗</a>.</span></p></header>
+      <header class="votes-intro"><h2>El oficialómetro</h2><p>¿Cuánto coincide el voto de cada bloque con el bloque oficialista? <span>Idea original de <a href="https://decadavotada.andytow.com/oficialism-l.php" target="_blank" rel="noopener" data-icon-after="external">Andy Tow</a>.</span></p></header>
       <p id="votes-state" class="votes-status" role="status" hidden></p>
       <div id="votes-loading" hidden></div>
       <div id="votes-controls" class="section-tools votes-controls" hidden>
@@ -156,12 +157,12 @@
         <fieldset id="votes-types" class="filter-options" aria-describedby="votes-type-note"><legend>Tipo de proyecto</legend><p id="votes-type-note" class="note filter-hint">Otros incluye otras resoluciones, otros asuntos y votaciones sin categoría.</p></fieldset>
         <label class="check"><input type="checkbox" id="votes-active"> Solo legisladores actuales</label>
         <label class="check"><input type="checkbox" id="votes-grouped" checked> Agrupar por espacio político</label>
-        <button type="button" id="votes-reset" class="quiet">Restablecer filtros ↺</button>
+        <button type="button" id="votes-reset" class="quiet" data-icon-after="reset">Restablecer filtros</button>
       </div>
       <div id="votes-content" hidden>
         <div class="section-tools votes-chart-tools">
           <div class="votes-measure-control"><fieldset id="votes-measure" class="vote-segmented" aria-describedby="votes-measure-note"><legend class="sr-only">Medida del gráfico</legend><label><input type="radio" name="votes-measure" value="general" checked><span>Coincidencia general</span></label><label><input type="radio" name="votes-measure" value="contested"><span>Con disidencias</span></label></fieldset><p id="votes-measure-note" role="status">Todas las votaciones seleccionadas, incluidos los consensos.</p></div>
-          <div class="votes-person-control"><label for="votes-person">Agregar legislador</label><div class="votes-person-input"><input type="search" id="votes-person" placeholder="Buscar por nombre o apellido" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="votes-person-options"><button type="button" id="votes-person-clear" aria-label="Quitar legislador del gráfico" hidden>×</button></div><ul id="votes-person-options" role="listbox" aria-label="Legisladores encontrados" hidden></ul></div>
+          <div class="votes-person-control"><label for="votes-person">Agregar legislador</label><div class="votes-person-input"><input type="search" id="votes-person" placeholder="Buscar por nombre o apellido" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="votes-person-options"><button type="button" id="votes-person-clear" aria-label="Quitar legislador del gráfico" hidden data-icon="close"></button></div><ul id="votes-person-options" role="listbox" aria-label="Legisladores encontrados" hidden></ul></div>
         </div>
         <div id="votes-trend" class="votes-trend" tabindex="0" role="region" aria-label="Oficialómetro anual, desplazable horizontalmente en pantallas pequeñas"></div>
         <div id="votes-years" class="sr-only"></div>
@@ -178,8 +179,8 @@
           <p>El tipo de proyecto se obtiene de los expedientes oficiales. Una votación con varios expedientes puede tener más de una categoría; se cuenta una sola vez dentro de cada filtro. “Informes*” usa la misma clasificación por sumario que el resto del sitio. El filtro de legisladores actuales limita los votos comparados, pero conserva la mayoría histórica del PRO como referencia.</p>
           <p>Toda la serie se reconstruye desde los votos nominales oficiales, sin empalmar porcentajes precalculados del Observable. Los filtros pueden recalcular todos los años disponibles. La cobertura depende de lo publicado por la Legislatura y puede diferir de la captura histórica de Década Votada; aplicar el mismo criterio no garantiza el mismo resultado si el conjunto de votaciones es distinto.</p>
           <p id="votes-quality"></p><p>Actualización semanal de todas las sesiones desde el 01/01/2016. La cobertura nominal publicada que recuperamos comienza en agosto de 2016. Las sesiones anteriores no prueban disponibilidad de votos nominales.</p>
-          <p>Metodología de Andy Tow: <a href="https://www.andytow.com/blog/2013/12/02/disciplina-de-bloques/" target="_blank" rel="noopener">Posiciones, ausencias y empates ↗</a>, <a href="https://www.andytow.com/blog/2014/12/07/midiendo-la-conformidad-legislativa/" target="_blank" rel="noopener">Tasa de conformidad ↗</a> y <a href="https://github.com/hhba/towlandia/blob/master/public/parlalines-d.php" target="_blank" rel="noopener">Código del promedio por bloque ↗</a>. <a href="https://www.andytow.com/blog/2017/05/13/observando-la-legislatura-portena/" target="_blank" rel="noopener">Aplicación a la Legislatura porteña ↗</a>.</p>
-          <a class="download-link" href="data/votaciones.json" download>Descargar votos ↓</a>
+          <p>Metodología de Andy Tow: <a href="https://www.andytow.com/blog/2013/12/02/disciplina-de-bloques/" target="_blank" rel="noopener" data-icon-after="external">Posiciones, ausencias y empates</a>, <a href="https://www.andytow.com/blog/2014/12/07/midiendo-la-conformidad-legislativa/" target="_blank" rel="noopener" data-icon-after="external">Tasa de conformidad</a> y <a href="https://github.com/hhba/towlandia/blob/master/public/parlalines-d.php" target="_blank" rel="noopener" data-icon-after="external">Código del promedio por bloque</a>. <a href="https://www.andytow.com/blog/2017/05/13/observando-la-legislatura-portena/" target="_blank" rel="noopener" data-icon-after="external">Aplicación a la Legislatura porteña</a>.</p>
+          <a class="download-link" href="data/votaciones.json" download data-icon-after="download">Descargar votos</a>
         </details>
         <details class="votes-method votes-ranking-panel"><summary>Ver ranking de bloques en el período seleccionado</summary><p id="votes-subtitle" class="note"></p><div id="votes-ranking" class="votes-ranking"></div></details>
         <details class="votes-method"><summary>Ver continuidades entre bloques</summary><div id="votes-continuities"></div></details>
@@ -196,7 +197,7 @@
       <p>Espero que a alguien le sirva todo esto, especialmente como herramienta para hacer lobby. Porque si los millonarios, las empresas y los partidos pueden hacer lobby, nosotros también.</p>
       <p><strong>Busquen a sus legisladores, persíganlos, reclámenles, háganlos laburar.</strong></p>
       <h2>Comentarios y apoyo</h2>
-      <p>Si encontrás un error, tenés una idea o usaste el sitio para hacer un reclamo, contame. Podés abrir un <a href="https://github.com/visualizando/legisCABA/issues" target="_blank" rel="noopener">issue en GitHub ↗</a> o escribirme en <a href="https://twitter.com/rusosnith" target="_blank" rel="noopener">Twitter (@rusosnith) ↗</a>.</p>
+      <p>Si encontrás un error, tenés una idea o usaste el sitio para hacer un reclamo, contame. Podés abrir un <a href="https://github.com/visualizando/legisCABA/issues" target="_blank" rel="noopener" data-icon-after="external">issue en GitHub</a> o escribirme en <a href="https://twitter.com/rusosnith" target="_blank" rel="noopener" data-icon-after="external">Twitter (@rusosnith)</a>.</p>
       <p>Si te sirve el proyecto y querés bancarlo, podés invitarme un café.</p>
       <a href="https://cafecito.app/descuentito" rel="noopener" target="_blank">
       <img srcset="https://cdn.cafecito.app/imgs/buttons/button_2.png 1x, https://cdn.cafecito.app/imgs/buttons/button_2_2x.png 2x, https://cdn.cafecito.app/imgs/buttons/button_2_3.75x.png 3.75x" src="https://cdn.cafecito.app/imgs/buttons/button_2.png" alt="Invitame un café en cafecito.app">
@@ -206,11 +207,11 @@
       <h2>Sanción y sesión</h2><p>Sanción: indicador oficial del expediente; puede ser inicial y no acredita vigencia. Sesión: presencia en asuntos considerados, no debate individual. La falta de registro no descarta tratamiento.</p>
       <h2>Coautorías</h2><p>Cada vínculo cuenta proyectos compartidos. El modo autor–coautor excluye pares entre coautores. Los filtros se aplican antes del cálculo. “Solo legisladores actuales” incluye proyectos con al menos una firma del padrón vigente y limita los nodos a ese padrón. La posición de los nodos no mide afinidad política.</p>
       <h2>Bloques</h2><p>Se agrupan en Peronismo, PRO, Libertarios, UCR, Izquierda y Otros. Las fichas conservan el bloque oficial. La agrupación visual no atribuye afiliación partidaria individual ni se aplica retrospectivamente a cada firma.</p><p>La <a href="https://www.legislatura.gob.ar/seccion/composicion-actual.html" target="_blank" rel="noopener">composición actual</a> informa bloques y mandatos. Las cantidades no se ajustan por tiempo en el cargo.</p><div id="group-mapping"></div>
-      <h2>Fuente</h2><p><a href="https://parlamentaria.legislatura.gob.ar/pages/ExpedienteBusqueda.aspx" target="_blank" rel="noopener">Consultas Parlamentarias de la Legislatura ↗</a>. Actualización diaria. Monitor independiente.</p><a href="data/monitor.json" download class="download-link">Descargar datos ↓</a>
+      <h2>Fuente</h2><p><a href="https://parlamentaria.legislatura.gob.ar/pages/ExpedienteBusqueda.aspx" target="_blank" rel="noopener" data-icon-after="external">Consultas Parlamentarias de la Legislatura</a>. Actualización diaria. Monitor independiente.</p><a href="data/monitor.json" download class="download-link" data-icon-after="download">Descargar datos</a>
     </section>
   </div>
 </main>
-<footer class="wrap"><div class="footer-identity"><a class="brand small" href="#inicio">¿En qué anda LegisCABA?</a><p>Monitoreo de la legislatura de la Ciudad de Buenos Aires</p><p>Diseñado por <strong>Andrés Snitcofsky</strong></p><p><a href="https://visualizando.ar/" target="_blank" rel="noopener">visualizando.ar ↗</a> · <a href="https://twitter.com/rusosnith" target="_blank" rel="noopener">Twitter (@rusosnith) ↗</a></p></div><div class="footer-source">Fuente: Legislatura de la Ciudad de Buenos Aires<br><span id="date-range"></span><br><span id="updated"></span></div><div class="footer-links"><a class="action-link" href="https://github.com/visualizando/legisCABA" target="_blank" rel="noopener">GitHub ↗</a><a class="action-link" href="#metodologia">Acerca de ↗</a>
+<footer class="wrap"><div class="footer-identity"><a class="brand small" href="#inicio">¿En qué anda LegisCABA?</a><p>Monitoreo de la legislatura de la Ciudad de Buenos Aires</p><p>Diseñado por <strong>Andrés Snitcofsky</strong></p><p><a href="https://visualizando.ar/" target="_blank" rel="noopener" data-icon-after="external">visualizando.ar</a> · <a href="https://twitter.com/rusosnith" target="_blank" rel="noopener" data-icon-after="external">Twitter (@rusosnith)</a></p></div><div class="footer-source">Fuente: Legislatura de la Ciudad de Buenos Aires<br><span id="date-range"></span><br><span id="updated"></span></div><div class="footer-links"><a class="action-link" href="https://github.com/visualizando/legisCABA" target="_blank" rel="noopener" data-icon-after="external">GitHub</a><a class="action-link" href="#metodologia" data-icon-after="arrow-right">Acerca de</a>
   <a href="https://cafecito.app/descuentito" rel="noopener" target="_blank">
     <img srcset="https://cdn.cafecito.app/imgs/buttons/button_2.png 1x, https://cdn.cafecito.app/imgs/buttons/button_2_2x.png 2x, https://cdn.cafecito.app/imgs/buttons/button_2_3.75x.png 3.75x" src="https://cdn.cafecito.app/imgs/buttons/button_2.png" alt="Invitame un café en cafecito.app">
   </a></div></footer>

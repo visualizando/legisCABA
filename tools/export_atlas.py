@@ -31,6 +31,12 @@ markup=re.sub(r'<p class="atlas-cut">.*?</p>','',markup)
 markup=re.sub(r'\bid="([^"]+)"',lambda m:'id="atlas-'+m[1]+'"',markup)
 markup=re.sub(r'\bfor="([^"]+)"',lambda m:'for="atlas-'+m[1]+'"',markup)
 
+for ident,glyph,icon in [('clear-person','×','close'),('plus','+','plus'),('minus','−','minus')]:
+    pattern=rf'(<button [^>]*\bid="atlas-{ident}"[^>]*?)>{re.escape(glyph)}</button>'
+    markup=re.sub(pattern,lambda match:f'{match[1]} data-icon="{icon}"></button>',markup)
+markup=markup.replace('id="atlas-reset">Ver todo ↺','id="atlas-reset" data-icon-before="reset">Ver todo')
+markup=markup.replace('Arrastrá para recorrer · + / − para acercar','Arrastrá para recorrer el mapa')
+
 module_path=ROOT/'site/assets/atlas.mjs'
 module=module_path.read_text(encoding='utf-8')
 markup_line='    root.innerHTML='+json.dumps(markup,ensure_ascii=False)+';'
@@ -42,6 +48,7 @@ css=re.search(r'<style>(.*?)</style>',template,re.S).group(1)
 # Use the site's shared controls while retaining the standalone atlas layout.
 css=css.replace('.toolbar select{max-width:230px;font-size:13px}', '.toolbar select{max-width:230px}')
 css=css.replace('.toolbar select{font-size:16px;max-width:100%}', '.toolbar select{max-width:100%}')
+css=css.replace('.map-tools button{padding:7px 9px;min-height:38px;font-size:12px}', '')
 css=css.replace('.search-section input{width:100%;font-size:16px;margin-top:6px}', '.search-section input{width:100%;margin-top:6px}')
 css=re.sub(r'\.check(?: input)?\{[^{}]*\}', '', css)
 
@@ -75,12 +82,12 @@ overrides='''
 #project-atlas .eyebrow{font-size:10px;letter-spacing:1.3px;text-transform:uppercase;color:var(--muted);margin:0 0 6px;line-height:1.4}
 #project-atlas .section-tools.toolbar{margin:0 0 16px;padding:0;gap:12px;align-items:end}
 #project-atlas .section-tools.toolbar .check{align-self:end}
-#project-atlas .map-tools button,#project-atlas .back{min-height:34px;padding:6px 10px;font-size:12px;font-weight:400;border-radius:6px;border-color:var(--line);background:var(--paper);box-shadow:none}
+#project-atlas .map-tools button,#project-atlas .back{min-height:var(--button-height);font-size:var(--button-size);font-weight:400;border-color:var(--line);background:var(--paper);box-shadow:none}
 #project-atlas .sidebar{background:var(--surface)}
 #project-atlas .region-buttons button{background:transparent;border-color:var(--line);border-radius:6px}
 #project-atlas .aside-head h2{font-size:28px}
 #project-atlas .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(max-width:760px){#project-atlas .intro h2{font-size:30px}#project-atlas .map-tools button{min-height:40px}}
+@media(max-width:760px){#project-atlas .intro h2{font-size:30px}}
 #project-atlas .intro{padding:0 0 12px;display:block}#project-atlas .intro p{margin-top:6px;max-width:none}
 #project-atlas .layout{gap:8px}#project-atlas #atlas-map{height:clamp(320px,60vh,760px);min-height:320px;aspect-ratio:auto}
 #project-atlas .key{padding:4px 0;gap:12px;font-size:10px}
@@ -113,8 +120,8 @@ overrides='''
 #project-atlas .person-control>label{margin-bottom:5px}
 #project-atlas .person-picker{display:flex;align-items:stretch;gap:5px;max-width:340px}
 #project-atlas .person-picker select{flex:1;min-width:0;max-width:none;width:100%}
-#project-atlas .person-picker button{min-height:34px;min-width:34px;padding:0 9px;font-size:18px;font-weight:400;border-color:var(--line);border-radius:6px;background:transparent}
-@media(max-width:760px){#project-atlas .person-picker button{min-height:40px;min-width:40px}}
+#project-atlas .person-picker button{min-inline-size:var(--field-height);background:transparent}
+
 
 '''
 (ROOT/'site/assets/atlas.css').write_text((scoped(css)+'\n'+overrides).rstrip()+'\n',encoding='utf-8')

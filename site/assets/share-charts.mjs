@@ -1,5 +1,5 @@
 import {chartPng} from './chart-image.mjs?v=20261205-ux';
-import {commissionPresident} from './commissions.mjs?v=20261205-ux';
+import {commissionPresident} from './commissions.mjs?v=20261210-controls';
 
 const charts = {
   'type-chart': ['Proyectos por tipo', 'Proyectos únicos según el tipo de iniciativa.'],

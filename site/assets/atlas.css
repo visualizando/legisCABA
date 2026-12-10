@@ -68,7 +68,7 @@
 #project-atlas .toolbar label{max-width:100%}
 #project-atlas .toolbar select{max-width:100%}
 #project-atlas .map-tools{top:8px;left:8px}
-#project-atlas .map-tools button{padding:7px 9px;min-height:38px;font-size:12px}
+
 #project-atlas .hint{display:none}
 #project-atlas #atlas-map{min-height:360px;aspect-ratio:1}
 #project-atlas .map-index{font-size:8px;left:12px;bottom:10px}
@@ -124,13 +124,13 @@
 
 
 #project-atlas .section-tools.toolbar .check{align-self:end}
-#project-atlas .map-tools button,#project-atlas .back{min-height:34px;padding:6px 10px;font-size:12px;font-weight:400;border-radius:6px;border-color:var(--line);background:var(--paper);box-shadow:none}
+#project-atlas .map-tools button,#project-atlas .back{min-height:var(--button-height);font-size:var(--button-size);font-weight:400;border-color:var(--line);background:var(--paper);box-shadow:none}
 #project-atlas .sidebar{background:var(--surface)}
 
 #project-atlas .region-buttons button{background:transparent;border-color:var(--line);border-radius:6px}
 #project-atlas .aside-head h2{font-size:28px}
 #project-atlas .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(max-width:760px){#project-atlas .intro h2{font-size:30px}#project-atlas .map-tools button{min-height:40px}}
+@media(max-width:760px){#project-atlas .intro h2{font-size:30px}}
 #project-atlas .intro{padding:0 0 12px;display:block}#project-atlas .intro p{margin-top:6px;max-width:none}
 #project-atlas .layout{gap:8px}#project-atlas #atlas-map{height:clamp(320px,60vh,760px);min-height:320px;aspect-ratio:auto}
 #project-atlas .key{padding:4px 0;gap:12px;font-size:10px}
@@ -163,5 +163,4 @@
 #project-atlas .person-control>label{margin-bottom:5px}
 #project-atlas .person-picker{display:flex;align-items:stretch;gap:5px;max-width:340px}
 #project-atlas .person-picker select{flex:1;min-width:0;max-width:none;width:100%}
-#project-atlas .person-picker button{min-height:34px;min-width:34px;padding:0 9px;font-size:18px;font-weight:400;border-color:var(--line);border-radius:6px;background:transparent}
-@media(max-width:760px){#project-atlas .person-picker button{min-height:40px;min-width:40px}}
+#project-atlas .person-picker button{min-inline-size:var(--field-height);background:transparent}

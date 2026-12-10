@@ -1,4 +1,4 @@
-import {lobbyProjects, lobbyRanking, lobbyIntervals, commissionProjects, median, flowStages, lobbyPaths} from './lobby-model.mjs?v=20261204-sankey-paleta';
+import {lobbyProjects, lobbyRanking, lobbyIntervals, commissionProjects, median, flowStages, lobbyPaths} from './lobby-model.mjs?v=20261210-controls';
 import {bindCheckboxFilter, checkedValues} from './checkbox-filter.mjs?v=20261205-ux';
 import {projectTypeFilters, politicalSpaceLookup} from './model.mjs?v=20261205-ux';
 import {loadingMarkup} from './loading.mjs';
@@ -25,9 +25,9 @@ function pagerMarkup(id, label) {
   return `<div class="project-toolbar lobby-pager" id="${id}">
     <p data-range role="status"></p>
     <div class="pagination">
-      <button type="button" data-prev aria-label="Página anterior ${label}">←</button>
+      <button type="button" data-prev aria-label="Página anterior ${label}" data-icon="chevron-left"></button>
       <span data-page></span>
-      <button type="button" data-next aria-label="Página siguiente ${label}">→</button>
+      <button type="button" data-next aria-label="Página siguiente ${label}" data-icon="chevron-right"></button>
     </div>
   </div>`;
 }
@@ -124,7 +124,7 @@ function renderFlow(target, projects, totalProjects, grouping) {
     const width = path.count * scale;
     return {...path, sanctioned: path.stages[3] === 0,
       shape: `M${points[0].x},${points[0].y} ${edge(points)} v${width} ${edge([...points].reverse(), width)} Z`,
-      label: `${describe(path).filter(label => label !== '—').join(' → ')} · ${fmt.format(path.count)}`};
+      label: `${describe(path).filter(label => label !== '—').join(' · ')} · ${fmt.format(path.count)}`};
   });
 
   const d3 = globalThis.d3;

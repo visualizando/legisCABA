@@ -1,14 +1,14 @@
-import {renderLobby} from './lobby.mjs?v=20261210-lobby-layout';
-import {renderSessions} from './sessions.mjs?v=20261205-ux';
-import {renderCommissions,renderMiniAgenda} from './commissions.mjs?v=20261205-ux';
+import {renderLobby} from './lobby.mjs?v=20261210-controls';
+import {renderSessions} from './sessions.mjs?v=20261210-controls';
+import {renderCommissions,renderMiniAgenda} from './commissions.mjs?v=20261210-controls';
 import {categories,normalize,politicalSpaceLookup,signers,filterProjects,personStats,makeGraph,partners,filterProfileProjects} from './model.mjs?v=20261205-ux';
 import {bindCheckboxFilter,mountTypeFilter,checkedValues} from './checkbox-filter.mjs?v=20261205-ux';
-import {renderVotes} from './votes.mjs?v=20261205-ux';
-import {renderAtlas} from './atlas.mjs?v=20261205-ux';
+import {renderVotes} from './votes.mjs?v=20261210-controls';
+import {renderAtlas} from './atlas.mjs?v=20261210-controls';
 import {loadingMarkup} from './loading.mjs';
 
 import {blockBadge,displayName} from './people-ui.mjs';
-import './share-charts.mjs?v=20261210-lobby-layout';
+import './share-charts.mjs?v=20261210-controls';
 
 const $ = selector => document.querySelector(selector);
 const fmt = n => new Intl.NumberFormat('es-AR').format(n);
@@ -202,7 +202,7 @@ function blockTimeline(person){
 function renderProfile(){
   const p=peopleById.get(personId);if(!p){$('#profile-heading').innerHTML='<p class="empty">Ficha no disponible. Volvé al listado.</p>';$('#profile-metrics').innerHTML='';$('#profile-types').innerHTML='';$('#profile-partners').innerHTML='';$('#profile-projects').innerHTML='';return;}
   const s=stats.get(p.id);
-  $('#profile-heading').innerHTML=`${avatar(p,true)}<div><h2>${esc(displayName(p.nombre))}</h2>${personBlock(p)}${p.mandato_actual?`<p>Mandato vigente: ${p.mandato_actual.desde.slice(0,4)}–${p.mandato_actual.hasta.slice(0,4)}</p>`:''}${blockTimeline(p)}</div><a class="text-link action-link" href="${esc(p.url)}" target="_blank" rel="noopener">Ficha oficial ↗</a>`;
+  $('#profile-heading').innerHTML=`${avatar(p,true)}<div><h2>${esc(displayName(p.nombre))}</h2>${personBlock(p)}${p.mandato_actual?`<p>Mandato vigente: ${p.mandato_actual.desde.slice(0,4)}–${p.mandato_actual.hasta.slice(0,4)}</p>`:''}${blockTimeline(p)}</div><a class="text-link action-link" href="${esc(p.url)}" target="_blank" rel="noopener" data-icon-after="external">Ficha oficial</a>`;
   portraitFallbacks();
   profileMetricsChart(s);
   profileTypesChart('#profile-types',s.types,s);
@@ -222,16 +222,16 @@ function groupedSignatures(signatures){
 }
 function projectHtml(p){
   const c=cat(p.categoria);
-  const ses=p.sesiones.length?`<ul>${p.sesiones.map(s=>`<li>${esc(dateFmt(s.fecha))} · ${esc(s.tipo)}: ${esc(s.descripcion)} <a href="https://parlamentaria.legislatura.gob.ar/pages/sesion_votaciones.aspx?IdSesion=${encodeURIComponent(s.sesion)}" target="_blank" rel="noopener">Ver sesión ↗</a></li>`).join('')}</ul>`:'<p>Sin registro en las sesiones consultadas.</p>';
-  const result=p.sancion?'✓ Aprobada · con sanción':/rechazad[oa]/i.test(p.estado)?'× Rechazada':p.sesiones.length?'Con registro en sesión':'Sin registro de tratamiento';
+  const ses=p.sesiones.length?`<ul>${p.sesiones.map(s=>`<li>${esc(dateFmt(s.fecha))} · ${esc(s.tipo)}: ${esc(s.descripcion)} <a href="https://parlamentaria.legislatura.gob.ar/pages/sesion_votaciones.aspx?IdSesion=${encodeURIComponent(s.sesion)}" target="_blank" rel="noopener" data-icon-after="external">Ver sesión</a></li>`).join('')}</ul>`:'<p>Sin registro en las sesiones consultadas.</p>';
+  const result=p.sancion?'Aprobada · con sanción':/rechazad[oa]/i.test(p.estado)?'Rechazada':p.sesiones.length?'Con registro en sesión':'Sin registro de tratamiento';
   const typeLabel=c.id==='ley'?'Proyecto de ley':c.id==='informes'?'Pedido de informes':c.id==='declaracion'?'Declaración':'Resolución';
-  return `<article class="project-item project-card${!p.sancion&&!p.sesiones.length&&!/rechazad[oa]/i.test(p.estado)?' project-unrecorded':''}" style="--project-color:${c.color}"><div class="project-band"><span>${typeLabel}</span><span class="project-result">${result}</span></div><div class="project-card-body"><h3>${esc(p.sumario)}</h3><div class="project-date"><time datetime="${p.fecha}">${dateFmt(p.fecha)}</time><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.numero)} ↗</a></div><div class="project-signatures"><p><span class="signature-label">Autoría</span>${groupedSignatures([p.autor])}</p><p><span class="signature-label">Coautorías</span>${p.cofirmantes.length?groupedSignatures(p.cofirmantes):'Sin cofirmantes registrados'}</p></div><div class="project-details"><p><span aria-hidden="true">▤</span> <strong>Tipo oficial:</strong> ${esc(p.tipo_oficial)}${p.categoria==='informes'?' · Pedido de informes identificado por el sumario.':''}</p><p><span aria-hidden="true">◷</span> <strong>Estado:</strong> ${esc(p.estado)}<br><span aria-hidden="true">⌖</span> <strong>Ubicación:</strong> ${esc(({MEP:'Mesa de Entradas Parlamentaria',DGDP:'Dirección General de Despacho Parlamentario'})[p.ubicacion]||p.ubicacion)}</p><p><span aria-hidden="true">☷</span> <strong>Actuaciones en sesión:</strong>${p.sesiones.length?' </p>'+ses:' Sin registro en las sesiones consultadas.</p>'}<p class="project-actions"><a href="${esc(p.url)}" target="_blank" rel="noopener">Expediente oficial ↗</a>${p.documento?` <a href="${esc(p.documento)}" target="_blank" rel="noopener">Abrir documento ↗</a>`:''}</p></div></div></article>`;
+  return `<article class="project-item project-card${!p.sancion&&!p.sesiones.length&&!/rechazad[oa]/i.test(p.estado)?' project-unrecorded':''}" style="--project-color:${c.color}"><div class="project-band"><span>${typeLabel}</span><span class="project-result">${result}</span></div><div class="project-card-body"><h3>${esc(p.sumario)}</h3><div class="project-date"><time datetime="${p.fecha}">${dateFmt(p.fecha)}</time><a href="${esc(p.url)}" target="_blank" rel="noopener" data-icon-after="external">${esc(p.numero)}</a></div><div class="project-signatures"><p><span class="signature-label">Autoría</span>${groupedSignatures([p.autor])}</p><p><span class="signature-label">Coautorías</span>${p.cofirmantes.length?groupedSignatures(p.cofirmantes):'Sin cofirmantes registrados'}</p></div><div class="project-details"><p><strong>Tipo oficial:</strong> ${esc(p.tipo_oficial)}${p.categoria==='informes'?' · Pedido de informes identificado por el sumario.':''}</p><p><strong>Estado:</strong> ${esc(p.estado)}<br><strong>Ubicación:</strong> ${esc(({MEP:'Mesa de Entradas Parlamentaria',DGDP:'Dirección General de Despacho Parlamentario'})[p.ubicacion]||p.ubicacion)}</p><p><strong>Actuaciones en sesión:</strong>${p.sesiones.length?' </p>'+ses:' Sin registro en las sesiones consultadas.</p>'}<p class="project-actions"><a href="${esc(p.url)}" target="_blank" rel="noopener" data-icon-after="external">Expediente oficial</a>${p.documento?` <a href="${esc(p.documento)}" target="_blank" rel="noopener" data-icon-after="external">Abrir documento</a>`:''}</p></div></div></article>`;
 }
 function renderProjects(target,rows,key){
   const sorted=[...rows].sort((a,b)=>b.fecha.localeCompare(a.fecha)||Number(b.id)-Number(a.id)),size=key==='profile'?10:20;
   const pages=Math.max(1,Math.ceil(rows.length/size));pagination[key]=Math.min(pagination[key],pages-1);
   const page=pagination[key],offset=page*size;
-  $(target).innerHTML=`<div class="project-toolbar"><p>${fmt(rows.length)} proyecto${rows.length===1?'':'s'}${rows.length?` · ${fmt(offset+1)}–${fmt(Math.min(rows.length,offset+size))}`:''}</p><div class="pagination"><button type="button" data-page="prev" ${page===0?'disabled':''} aria-label="Página anterior">←</button><span>${page+1} / ${pages}</span><button type="button" data-page="next" ${page===pages-1?'disabled':''} aria-label="Página siguiente">→</button></div></div><div class="project-list">${sorted.slice(offset,offset+size).map(projectHtml).join('')||'<p class="empty">Sin resultados. Cambiá la búsqueda o los filtros.</p>'}</div>`;
+  $(target).innerHTML=`<div class="project-toolbar"><p>${fmt(rows.length)} proyecto${rows.length===1?'':'s'}${rows.length?` · ${fmt(offset+1)}–${fmt(Math.min(rows.length,offset+size))}`:''}</p><div class="pagination"><button type="button" data-page="prev" ${page===0?'disabled':''} aria-label="Página anterior" data-icon="chevron-left"></button><span>${page+1} / ${pages}</span><button type="button" data-page="next" ${page===pages-1?'disabled':''} aria-label="Página siguiente" data-icon="chevron-right"></button></div></div><div class="project-list">${sorted.slice(offset,offset+size).map(projectHtml).join('')||'<p class="empty">Sin resultados. Cambiá la búsqueda o los filtros.</p>'}</div>`;
   $(target).querySelectorAll('[data-page]').forEach(btn=>btn.addEventListener('click',()=>{pagination[key]+=btn.dataset.page==='prev'?-1:1;renderProjects(target,rows,key);$(target).scrollIntoView({block:'start',behavior:'instant'});$(target).querySelector('.pagination button:not(:disabled)')?.focus({preventScroll:true});}));
 }
 function renderAllProjects(){
@@ -315,7 +315,7 @@ function renderNetworkDetail(){
   const person=peopleById.get(selectedNode),s=personStats(networkProjects(),selectedNode);
   const collabs=graph.allEdges.filter(e=>e.source===selectedNode||e.target===selectedNode).map(e=>({...peopleById.get(e.source===selectedNode?e.target:e.source),value:e.value})).sort((a,b)=>b.value-a.value);
   const top=collabs.slice(0,5);
-  $('#network-detail').innerHTML=`<div class="network-person-card"><div class="network-person-summary">${avatar(person)}<div><h2>${esc(displayName(person.nombre))}</h2>${personBlock(person)}<p>${fmt(s.signed.length)} proyectos firmados</p></div><a href="#ficha/${person.id}" class="action-link">Ver ficha ↗</a></div></div><h3 class="network-partners-title">Cofirmantes frecuentes</h3><div class="partner-bars">${top.map(c=>`<button class="profile-partner" style="--shared-ratio:${c.value/(top[0]?.value||1)};--shared-color:${group(c).color}" type="button" data-node="${c.id}" aria-label="Explorar a ${esc(displayName(c.nombre))}"><span>${esc(displayName(c.nombre))}<small class="partner-political">${groupBadge(c)}</small></span><span>${fmt(c.value)}</span></button>`).join('')}</div><div class="network-detail-footer"><p>Incluye vínculos bajo el mínimo del gráfico.</p><button type="button" id="clear-node">Quitar selección</button></div>`;
+  $('#network-detail').innerHTML=`<div class="network-person-card"><div class="network-person-summary">${avatar(person)}<div><h2>${esc(displayName(person.nombre))}</h2>${personBlock(person)}<p>${fmt(s.signed.length)} proyectos firmados</p></div><a href="#ficha/${person.id}" class="action-link" data-icon-after="arrow-right">Ver ficha</a></div></div><h3 class="network-partners-title">Cofirmantes frecuentes</h3><div class="partner-bars">${top.map(c=>`<button class="profile-partner" style="--shared-ratio:${c.value/(top[0]?.value||1)};--shared-color:${group(c).color}" type="button" data-node="${c.id}" aria-label="Explorar a ${esc(displayName(c.nombre))}"><span>${esc(displayName(c.nombre))}<small class="partner-political">${groupBadge(c)}</small></span><span>${fmt(c.value)}</span></button>`).join('')}</div><div class="network-detail-footer"><p>Incluye vínculos bajo el mínimo del gráfico.</p><button type="button" id="clear-node">Quitar selección</button></div>`;
   $('#network-detail').querySelectorAll('[data-node]').forEach(b=>b.addEventListener('click',()=>{
     if(graph.nodes.some(n=>n.id===b.dataset.node))selectNetworkNode(b.dataset.node);else location.hash='ficha/'+b.dataset.node;
   }));

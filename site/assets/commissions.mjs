@@ -6,7 +6,7 @@ import {blockBadge,displayName} from './people-ui.mjs';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pretty=s=>s.toLocaleLowerCase('es-AR').replace(/(^|\s)\p{L}/gu,c=>c.toLocaleUpperCase('es-AR'));
 const date=s=>new Date(s+'T12:00:00').toLocaleDateString('es-AR',{day:'numeric',month:'short',year:'numeric'});
-const source='<a href="https://parlamentaria.legislatura.gob.ar/pages/calendar.aspx" target="_blank" rel="noopener">Agenda oficial ↗</a>';
+const source='<a href="https://parlamentaria.legislatura.gob.ar/pages/calendar.aspx" target="_blank" rel="noopener" data-icon-after="external">Agenda oficial</a>';
 const officialPeople='https://parlamentaria.legislatura.gob.ar/pages/legislador.aspx?id=';
 let request;
 let rosterRequest;
@@ -31,7 +31,7 @@ const scopes={single:'Sin mención de conjunta',joint:'Conjuntas',unknown:'Sin d
 const scopeLabel={single:scopes.single,joint:'Conjunta',unknown:scopes.unknown};
 const fmt=new Intl.NumberFormat('es-AR',{maximumFractionDigits:1});
 const countLabel=count=>`${count} ${count===1?'convocatoria':'convocatorias'}`;
-function meeting(r){return `<li class="commission-meeting"><time datetime="${esc(r.fecha)}T${esc(r.hora||'00:00')}-03:00"><strong>${esc(date(r.fecha))}</strong><span>${esc(r.hora||'Hora a confirmar')} h</span></time><div><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(pretty(r.nombre_comision))} ↗</a><p>${types[r.tipo_id]} · ${scopeLabel[r.alcance]}${r.salon?` · ${esc(pretty(r.salon))}`:''}</p></div></li>`;}
+function meeting(r){return `<li class="commission-meeting"><time datetime="${esc(r.fecha)}T${esc(r.hora||'00:00')}-03:00"><strong>${esc(date(r.fecha))}</strong><span>${esc(r.hora||'Hora a confirmar')} h</span></time><div><a href="${esc(r.url)}" target="_blank" rel="noopener" data-icon-after="external">${esc(pretty(r.nombre_comision))}</a><p>${types[r.tipo_id]} · ${scopeLabel[r.alcance]}${r.salon?` · ${esc(pretty(r.salon))}`:''}</p></div></li>`;}
 function agenda(data,filters={},limit=6){
   const rows=upcoming(data.reuniones,filters);
   const stale=(Date.now()-new Date(data.actualizado).getTime())/86400000>2;
@@ -106,7 +106,7 @@ function commissionProfile(name,roster,capture,spaceForBlock,emptyMessage='La co
   const person=member=>`<a href="${officialPeople}${encodeURIComponent(member.id)}" target="_blank" rel="noopener">${esc(displayName(member.nombre))}</a>`;
   return `<div class="commission-profile-heading">
     <div><p class="note">Ficha de comisión</p><h3 id="commission-profile-title">${esc(pretty(name))}</h3></div>
-    ${roster?`<a class="action-link" href="${esc(roster.fuente)}" target="_blank" rel="noopener">Ficha oficial ↗</a>`:''}
+    ${roster?`<a class="action-link" href="${esc(roster.fuente)}" target="_blank" rel="noopener" data-icon-after="external">Ficha oficial</a>`:''}
   </div>
   ${members.length?`<p class="note">${members.length} integrantes · Composición publicada al ${esc(date(capture))}</p>
     ${authorities.length?`<dl class="commission-authorities">${authorities.map(member=>`<div><dt>${esc(member.cargo)}</dt><dd class="person-identity">${person(member)} ${blockBadge(member.bloque,spaceForBlock(member.bloque).color)}</dd></div>`).join('')}</dl>`:''}
@@ -153,7 +153,7 @@ async function renderLeadership(target, names, spaceForBlock) {
           <div class="votes-person-input">
             <input type="search" id="commission-president-person" placeholder="Buscar por nombre o apellido" autocomplete="off"
               role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="commission-president-options">
-            <button type="button" aria-label="Quitar legislador seleccionado" id="commission-president-clear" hidden>×</button>
+            <button type="button" aria-label="Quitar legislador seleccionado" id="commission-president-clear" hidden data-icon="close"></button>
           </div>
           <ul id="commission-president-options" role="listbox" aria-label="Legisladores encontrados" hidden></ul>
         </div>
@@ -278,7 +278,7 @@ export async function renderMiniAgenda(){
   const root=document.querySelector('#home-agenda');
   if(!root||root.dataset.ready)return;
   root.innerHTML='<p role="status">Cargando próximas reuniones…</p>';
-  try{const data=await load();root.innerHTML=`<div class="commission-mini-heading"><h2>Próximas reuniones</h2><a href="#comisiones">Explorar comisiones →</a></div>${agenda(data,{},4)}`;root.dataset.ready='1';}
+  try{const data=await load();root.innerHTML=`<div class="commission-mini-heading"><h2>Próximas reuniones</h2><a href="#comisiones" data-icon-after="arrow-right">Explorar comisiones</a></div>${agenda(data,{},4)}`;root.dataset.ready='1';}
   catch{root.innerHTML='<h2>Próximas reuniones</h2><p>No se pudo cargar la agenda.</p><button type="button">Reintentar cargar agenda</button>';root.querySelector('button').onclick=renderMiniAgenda;}
 }
 export async function renderCommissions(monitor){
@@ -436,7 +436,7 @@ export async function renderCommissions(monitor){
       q('#commission-status').textContent=`${countLabel(past.length)}. ${q('#commission-selected').textContent.trim()}`;
       drawSwarm();
       q('#commission-next').innerHTML=agenda(data,filters);
-      q('#commission-history').innerHTML=past.slice(0,limit).map(r=>`<details class="commission-record"><summary><time>${esc(date(r.fecha))}${r.hora?` · ${esc(r.hora)}`:''}</time><span>${esc(pretty(r.nombre_comision))}</span><small>${types[r.tipo_id]} <span data-scope="${r.alcance}">${scopeLabel[r.alcance]}</span></small></summary><div><p>${esc(pretty(r.salon))} · ${esc(r.ubicacion)}</p>${r.detalle_incompleto?'<p class="note">El detalle diario está vacío; se conserva la convocatoria del calendario mensual.</p>':''}${r.notas?`<p class="commission-notes">${esc(r.notas)}</p>`:''}<p><a href="${esc(r.url)}" target="_blank" rel="noopener">Ver convocatoria y temario oficial ↗</a></p><p class="note">Primera observación: ${date(r.primera_observacion.slice(0,10))}. Última: ${date(r.ultima_observacion.slice(0,10))}. ${r.versiones} ${r.versiones===1?'versión registrada':'versiones registradas'}.</p></div></details>`).join('')||'<p>No hay convocatorias pasadas en esta selección.</p>';
+      q('#commission-history').innerHTML=past.slice(0,limit).map(r=>`<details class="commission-record"><summary data-icon-after="chevron-right"><time>${esc(date(r.fecha))}${r.hora?` · ${esc(r.hora)}`:''}</time><span>${esc(pretty(r.nombre_comision))}</span><small>${types[r.tipo_id]} <span data-scope="${r.alcance}">${scopeLabel[r.alcance]}</span></small></summary><div><p>${esc(pretty(r.salon))} · ${esc(r.ubicacion)}</p>${r.detalle_incompleto?'<p class="note">El detalle diario está vacío; se conserva la convocatoria del calendario mensual.</p>':''}${r.notas?`<p class="commission-notes">${esc(r.notas)}</p>`:''}<p><a href="${esc(r.url)}" target="_blank" rel="noopener" data-icon-after="external">Ver convocatoria y temario oficial</a></p><p class="note">Primera observación: ${date(r.primera_observacion.slice(0,10))}. Última: ${date(r.ultima_observacion.slice(0,10))}. ${r.versiones} ${r.versiones===1?'versión registrada':'versiones registradas'}.</p></div></details>`).join('')||'<p>No hay convocatorias pasadas en esta selección.</p>';
       q('#commission-more').hidden=past.length<=limit;
     }
     const resetAndDraw=()=>{limit=20;draw();};

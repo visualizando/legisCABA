@@ -1,21 +1,33 @@
 :root {
   --control-height: 40px;
+  --field-height: 32px;
+  --field-size: .8125rem;
+  --button-height: 30px;
+  --button-padding: 3px 9px;
+  --button-size: .75rem;
   --control-radius: 6px;
   --control-border: #87958e;
 }
 
 select,
 input:is([type="search"], [type="date"]) {
-  min-height: var(--control-height);
+  min-height: var(--field-height);
   min-width: 0;
   max-width: 100%;
   border: 1px solid var(--control-border);
   border-radius: var(--control-radius);
   background: var(--surface);
-  padding: 6px 9px;
+  padding: 3px 8px;
   color: var(--ink);
-  font-size: 13px;
+  font-size: var(--field-size);
   font-weight: 400;
+  line-height: 1.4;
+}
+
+select {
+  appearance: none;
+  padding-inline-end: 28px;
+  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4.5 6 3.5 3.5L11.5 6' fill='none' stroke='%23596461' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 8px center / 14px no-repeat;
 }
 
 .section-tools label,
@@ -107,14 +119,14 @@ input[type="checkbox"] {
 .chart-export button,
 #person-cards .chart-export-choice > summary {
   width: auto;
-  min-height: 34px;
+  min-height: var(--button-height);
   margin: 0;
-  padding: 4px 9px;
+  padding: var(--button-padding);
   border: 1px solid var(--line);
   border-radius: var(--control-radius);
   background: var(--surface);
   color: var(--ink);
-  font-size: 12px;
+  font-size: var(--button-size);
   line-height: 1.4;
   font-weight: 400;
 }
@@ -144,9 +156,22 @@ input[type="checkbox"] {
 .session-record-finder p { padding-block: 8px; }
 
 @media (max-width: 760px) {
-  :root { --control-height: 44px; }
-  select,
+  :root {
+    --control-height: 44px;
+    --field-height: 36px;
+    --field-size: .875rem;
+    --button-height: 36px;
+  }
   input:is([type="search"], [type="date"]) { font-size: 16px; }
-  .chart-export button,
-  #person-cards .chart-export-choice > summary { min-height: var(--control-height); }
+}
+
+@media (max-width: 480px) {
+  #person-sort { column-gap: 4px; }
+  #person-sort > span { display: none; }
+  #person-sort button { padding-inline: 5px; }
+  #person-sort [data-icon-before]::before { inline-size: 12px; margin-inline-end: 3px; }
+}
+
+@media (forced-colors: active) {
+  select { appearance: auto; background-image: none; padding-inline-end: 8px; }
 }

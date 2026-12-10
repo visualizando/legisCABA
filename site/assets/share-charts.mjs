@@ -65,7 +65,7 @@ function context(target) {
     return [selected('#session-type'),id !== 'sessions-calendar' && `Año destacado: ${selected('#session-highlight')}`];
   }
   if (id.startsWith('lobby-')) {
-    const filters = [selected('#lobby-year')];
+    const filters = [];
     if (id === 'lobby-flow') filters.push(read('#lobby-flow-origin [aria-pressed="true"]'),checked('#lobby-flow-types'));
     if (id === 'lobby-intervals') filters.push(selected('#lobby-commission'));
     if (id === 'lobby-ranking' || id === 'lobby-scatter') filters.push(checked('#lobby-type'),`Mínimo: ${selected('#lobby-minimum')}`);
@@ -104,7 +104,7 @@ function metadata(target, choice) {
   ]);
   const info = {
     title,
-    subtitle: join([resolve(note) || caption?.querySelector('p')?.textContent.trim(), ...context(target)]),
+    subtitle: join([target.dataset.exportPeriod, resolve(note) || caption?.querySelector('p')?.textContent.trim(), ...context(target)]),
     footer: target.id.startsWith('sessions-') ? 'LegisCABA · Fuente: ScrapperTown (@rusosnith), con datos de la Legislatura de la Ciudad'
       : target.id.startsWith('votes-') ? defaultFooter+' · Idea original: Andy Tow' : defaultFooter,
     extras: legend ? [find(legend)] : []

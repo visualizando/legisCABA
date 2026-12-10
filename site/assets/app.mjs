@@ -1,4 +1,4 @@
-import {renderLobby} from './lobby.mjs?v=20261205-ux';
+import {renderLobby} from './lobby.mjs?v=20261210-lobby-layout';
 import {renderSessions} from './sessions.mjs?v=20261205-ux';
 import {renderCommissions,renderMiniAgenda} from './commissions.mjs?v=20261205-ux';
 import {categories,normalize,politicalSpaceLookup,signers,filterProjects,personStats,makeGraph,partners,filterProfileProjects} from './model.mjs?v=20261205-ux';
@@ -8,7 +8,7 @@ import {renderAtlas} from './atlas.mjs?v=20261205-ux';
 import {loadingMarkup} from './loading.mjs';
 
 import {blockBadge,displayName} from './people-ui.mjs';
-import './share-charts.mjs?v=20261205-ux';
+import './share-charts.mjs?v=20261210-lobby-layout';
 
 const $ = selector => document.querySelector(selector);
 const fmt = n => new Intl.NumberFormat('es-AR').format(n);

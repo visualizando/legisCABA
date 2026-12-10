@@ -5,6 +5,10 @@ import {loadingMarkup} from './loading.mjs';
 import {blockBadge} from './people-ui.mjs';
 
 const fmt = new Intl.NumberFormat('es-AR');
+const daysFormat = new Intl.NumberFormat('es-AR', {style: 'unit', unit: 'day', unitDisplay: 'long'});
+const differenceFormat = new Intl.NumberFormat('es-AR', {
+  style: 'unit', unit: 'day', unitDisplay: 'long', signDisplay: 'exceptZero',
+});
 const percent = new Intl.NumberFormat('es-AR', {style: 'percent', maximumFractionDigits: 1});
 const date = day => day.split('-').reverse().join('/');
 const escape = value => String(value).replace(/[&<>"']/g, char => ({
@@ -173,12 +177,47 @@ function renderFlow(target, projects, totalProjects, grouping) {
     <td>${fmt.format(path.count)}</td></tr>`).join('');
 }
 
-function renderScatter(target, points, {heading, note, xLabel, yLabel, volume, outcome, bubbles = false}) {
+function scatterAnnotations(marks, {left, top, right, bottom}) {
+  const context = document.createElement('canvas').getContext('2d');
+  context.font = 'bold 13px Arial';
+  const height = 18;
+  const occupied = marks.map(({cx, cy, radius}) => ({
+    x: cx - radius - 2, y: cy - radius - 2, width: 2 * radius + 4, height: 2 * radius + 4,
+  }));
+  const overlaps = (a, b) => a.x < b.x + b.width && a.x + a.width > b.x &&
+    a.y < b.y + b.height && a.y + a.height > b.y;
+  const directions = [[1, -1], [-1, -1], [1, 1], [-1, 1], [1, 0], [-1, 0], [0, -1], [0, 1]];
+
+  return marks.filter(mark => mark.label).map(({label, cx, cy, radius}) => {
+    const width = Math.ceil(context.measureText(label).width) + 8;
+    const box = [10, 22, 38, 58, 82].flatMap(offset => directions.map(([dx, dy]) => {
+      const gap = radius + offset;
+      return {
+        x: Math.max(left, Math.min(right - width, cx + dx * (gap + width / 2) - width / 2)),
+        y: Math.max(top, Math.min(bottom - height, cy + dy * (gap + height / 2) - height / 2)),
+        width, height,
+      };
+    })).find(candidate => !occupied.some(other => overlaps(candidate, other)));
+    if (!box) return '';
+    occupied.push(box);
+    const endX = Math.max(box.x, Math.min(box.x + width, cx));
+    const endY = Math.max(box.y, Math.min(box.y + height, cy));
+    return `<g class="lobby-annotation" aria-hidden="true">
+      <line x1="${cx}" y1="${cy}" x2="${endX}" y2="${endY}"/>
+      <text x="${box.x + 4}" y="${box.y + 13}">${escape(label)}</text>
+    </g>`;
+  }).join('');
+}
+
+function renderScatter(target, points, {heading, note, xLabel, yLabel, volume, outcome, bubbles = false, quadrants = false}) {
   if (!points.length) {
     target.innerHTML = '';
     return;
   }
-  const left = 56, top = 36, right = 510, bottom = 490;
+  const left = 56, right = 510;
+  const top = quadrants ? 64 : 36;
+  const bottom = top + right - left;
+  const height = bottom + (quadrants ? 75 : 48);
   const max = Math.ceil(Math.max(1, ...points.map(point => point.x)) / 4) * 4;
   const x = value => left + (right - left) * value / max;
   const y = value => bottom - (bottom - top) * value;
@@ -191,39 +230,48 @@ function renderScatter(target, points, {heading, note, xLabel, yLabel, volume, o
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(point);
   }
-  const marks = [...groups.values()].map((group, index) => ({
-    group, point: group[0], colors: [...new Set(group.map(point => point.color))],
-    radius: bubbles ? Math.sqrt(Math.max(...group.map(point => point.size)) / maxSize) * 10 : 4.5,
-    gradient: `${target.id}-color-${index}`,
-  }));
+  const marks = [...groups.values()].map((group, index) => {
+    const point = group[0];
+    const size = Math.max(...group.map(item => item.size));
+    return {
+      group, cx: x(point.x), cy: y(point.rate), colors: [...new Set(group.map(item => item.color))],
+      radius: bubbles ? Math.sqrt(5 ** 2 + (13 ** 2 - 5 ** 2) * size / maxSize) : 4.5,
+      gradient: `${target.id}-color-${index}`,
+      label: group.filter(item => item.label).map(item => item.label).join(' / '),
+    };
+  });
   const legend = new Map(points.map(point => [point.space,point.color]));
   target.innerHTML = `
     <h3>${heading}</h3>
     <p class="note">${note} Las líneas marcan las medianas (${fmt.format(middleX)} ${volume} y ${percent.format(middleY)} ${outcome}).</p>
-    <svg class="lobby-scatter" viewBox="0 0 538 538" role="group" aria-label="${heading}">
+    <p class="note lobby-period">${escape(target.dataset.exportPeriod)}</p>
+    <svg class="lobby-scatter" viewBox="0 0 538 ${height}" role="group" aria-label="${heading}">
       <defs>${marks.filter(mark => mark.colors.length > 1).map(({gradient, colors}) => `
         <linearGradient id="${gradient}">${colors.map((color, index) => `
           <stop offset="${index / colors.length}" stop-color="${color}"/>
           <stop offset="${(index + 1) / colors.length}" stop-color="${color}"/>`).join('')}</linearGradient>`).join('')}</defs>
       <text x="${left}" y="15">${yLabel}</text>
+      ${quadrants ? `<g class="lobby-quadrants" aria-label="Lectura de los cuadrantes">
+        <text x="${left}" y="${top - 20}">Menos ${volume} · Mayor tasa</text>
+        <text x="${right}" y="${top - 20}" text-anchor="end">Más ${volume} · Mayor tasa</text>
+        <text x="${left}" y="${bottom + 44}">Menos ${volume} · Menor tasa</text>
+        <text x="${right}" y="${bottom + 44}" text-anchor="end">Más ${volume} · Menor tasa</text>
+      </g>` : ''}
       ${[0, .25, .5, .75, 1].map(value => `<line class="lobby-gridline" x1="${left}" x2="${right}" y1="${y(value)}" y2="${y(value)}"/>
         <text x="${left - 9}" y="${y(value) + 4}" text-anchor="end">${percent.format(value)}</text>`).join('')}
-      ${[0, .25, .5, .75, 1].map(value => `<text x="${x(max * value)}" y="512" text-anchor="middle">${fmt.format(max * value)}</text>`).join('')}
+      ${[0, .25, .5, .75, 1].map(value => `<text x="${x(max * value)}" y="${bottom + 22}" text-anchor="middle">${fmt.format(max * value)}</text>`).join('')}
       <line class="lobby-median" x1="${x(middleX)}" x2="${x(middleX)}" y1="${top}" y2="${bottom}"/>
         <line class="lobby-median" x1="${left}" x2="${right}" y1="${y(middleY)}" y2="${y(middleY)}"/>
-      <text x="${(left + right) / 2}" y="532" text-anchor="middle">${xLabel}</text>
-      ${marks.map(({group, point, colors, radius, gradient}, index) => {
+      <text x="${(left + right) / 2}" y="${height - 6}" text-anchor="middle">${xLabel}</text>
+      ${scatterAnnotations(marks, {left, top: top + 5, right, bottom})}
+      ${marks.map(({group, cx, cy, colors, radius, gradient}, index) => {
         const label = group.map(item => item.detail).join(' · ');
-        return `<circle tabindex="0" data-point="${index}" cx="${x(point.x)}" cy="${y(point.rate)}"
-          r="${Math.max(3, radius)}" fill="${colors.length === 1 ? colors[0] : `url(#${gradient})`}"
+        return `<circle tabindex="0" data-point="${index}" cx="${cx}" cy="${cy}"
+          r="${radius}" fill="${colors.length === 1 ? colors[0] : `url(#${gradient})`}"
           aria-label="${escape(label)}"><title>${escape(label)}</title></circle>`;
       }).join('')}
     </svg>
     <div class="legend lobby-political-legend" role="group" aria-label="Espacios políticos">${[...legend].map(([space,color])=>blockBadge(space,color)).join('')}</div>
-    <div class="lobby-quadrants" aria-label="Lectura de los cuadrantes">
-      <small>Arriba izquierda · Menos ${volume}, mayor tasa</small><small>Arriba derecha · Más ${volume}, mayor tasa</small>
-      <small>Abajo izquierda · Menos ${volume}, menor tasa</small><small>Abajo derecha · Más ${volume}, menor tasa</small>
-    </div>
     <p class="note lobby-point" role="status">Seleccioná un punto para ver el detalle.</p>`;
   target.querySelectorAll('[data-point]').forEach(point => {
     const show = () => {
@@ -237,20 +285,24 @@ function renderScatter(target, points, {heading, note, xLabel, yLabel, volume, o
 
 function mount(view, monitor, people, commissions, votes, rosters, {groupBadge, displayName, group}) {
   const spaceForBlock = politicalSpaceLookup(monitor);
+  const presidentFor = id => rosters?.comisiones?.[id]?.integrantes?.find(member => /^president[ea]$/i.test(member.cargo));
   const {projects, meetings} = lobbyProjects(monitor, commissions, votes);
   const commissionNames = new Map(meetings.map(meeting => [meeting.agrupacion, meeting.nombre_comision]));
   const commissionOptions = [...commissionNames].sort((a, b) => a[1].localeCompare(b[1], 'es'));
   const years = [...new Set(projects.map(project => project.fecha.slice(0, 4)))].sort().reverse();
+  const cutoff = monitor.actualizado.slice(0, 10);
+  const presentationEnd = monitor.hasta || cutoff;
+  const periodNote = id => `<p class="note lobby-period" data-lobby-period="${id}"></p>`;
   view.innerHTML = `
     <div class="lobby-controls">
       <label>Año de presentación<select id="lobby-year"><option value="">Todos los años</option>
         ${years.map(year => `<option>${year}</option>`).join('')}</select></label>
-      <p class="note">Expedientes desde el ${date(monitor.desde)}. Datos al ${date(monitor.actualizado.slice(0, 10))}.</p>
     </div>
     <p id="lobby-status" class="sr-only" role="status"></p>
     <section class="lobby-panel lobby-flow-panel" aria-labelledby="lobby-flow-heading">
       <h2 id="lobby-flow-heading">¿Qué camino tomaron los proyectos?</h2>
       <p class="note">El origen surge de la letra del expediente. En esta captura no aparece un origen ciudadano identificado. Los hitos reflejan los registros disponibles al corte.</p>
+      ${periodNote('lobby-flow')}
       <div class="lobby-flow-controls">
         <div id="lobby-flow-origin" class="sort-controls" role="group" aria-label="Agrupar expedientes por origen">
           <button type="button" data-origin="type" aria-pressed="true">Tipo de origen</button>
@@ -283,11 +335,13 @@ function mount(view, monitor, people, commissions, votes, rosters, {groupBadge, 
       <section class="lobby-panel" aria-labelledby="lobby-path">
         <h2 id="lobby-path">¿Hasta dónde llegaron?</h2>
         <p class="note">Cada barra usa como base los proyectos de ley presentados. Los registros de cada etapa tienen distinta cobertura.</p>
+        ${periodNote('lobby-stages')}
         <div id="lobby-stages"></div>
       </section>
       <section class="lobby-panel" aria-labelledby="lobby-timing">
         <h2 id="lobby-timing">¿Cuánto tardaron?</h2>
         <p class="note">Medianas en días corridos. Cada tramo tiene su propia muestra.</p>
+        ${periodNote('lobby-intervals')}
         <label class="lobby-commission-filter">Comparar con una comisión<select id="lobby-commission">
           <option value="">Todas las comisiones</option>
           ${commissionOptions.map(([key, name]) => `<option value="${escape(key)}">${escape(name)}</option>`).join('')}
@@ -296,32 +350,43 @@ function mount(view, monitor, people, commissions, votes, rosters, {groupBadge, 
       </section>
     </div>
     <section class="lobby-panel lobby-ranking" aria-labelledby="lobby-authors">
-      <div class="lobby-controls">
-        <div><h2 id="lobby-authors">Sanciones por legislador</h2>
-          <p class="note">Expedientes con sanción sobre el total presentado como autor principal.</p></div>
+      <div class="lobby-analysis">
+        <h2 id="lobby-authors">Sanciones por legislador</h2>
+        <p class="note">Expedientes con sanción sobre el total presentado como autor principal.</p>
+        ${periodNote('lobby-ranking')}
         <div class="lobby-author-filters">
-        ${typeChecks('lobby-type')}
-        <label>Mínimo de proyectos<select id="lobby-minimum">
-          <option value="5">5 proyectos</option><option value="10">10 proyectos</option>
-          <option value="20">20 proyectos</option><option value="1">1 proyecto</option>
-        </select></label>
+          ${typeChecks('lobby-type')}
+          <label>Mínimo de proyectos<select id="lobby-minimum">
+            <option value="5">5 proyectos</option><option value="10">10 proyectos</option>
+            <option value="20">20 proyectos</option><option value="1">1 proyecto</option>
+          </select></label>
         </div>
+        <div class="lobby-analysis-card">
+          <h3>Ranking por tasa de sanción</h3>
+          ${pagerMarkup('lobby-author-toolbar', 'del ranking')}
+          <div id="lobby-ranking"></div>
+        </div>
+        <div class="lobby-analysis-card lobby-scatter-card"><div id="lobby-scatter"></div></div>
       </div>
-      ${pagerMarkup('lobby-author-toolbar', 'del ranking')}
-      <div id="lobby-ranking"></div>
-      <div id="lobby-scatter"></div>
     </section>
     <section class="lobby-panel lobby-ranking" aria-labelledby="lobby-commission-heading">
-      <h2 id="lobby-commission-heading">Actividad por comisión</h2>
-      <p class="note">Reuniones publicadas y expedientes identificados por número de expediente en las agendas. Se cuenta cuántos tuvieron su primer registro en recinto a partir de esa mención.</p>
-      ${typeChecks('lobby-commission-types')}
-      ${pagerMarkup('lobby-commission-toolbar', 'de comisiones')}
-      <div id="lobby-commission-table"></div>
-      <div id="lobby-commission-scatter"></div>
+      <div class="lobby-analysis">
+        <h2 id="lobby-commission-heading">Actividad por comisión</h2>
+        <p class="note">Reuniones publicadas y expedientes identificados por número de expediente en las agendas. Se cuenta cuántos tuvieron su primer registro en recinto a partir de esa mención.</p>
+        ${periodNote('lobby-commission-table')}
+        ${typeChecks('lobby-commission-types')}
+        <div class="lobby-analysis-card">
+          <h3>Expedientes y reuniones por comisión</h3>
+          ${pagerMarkup('lobby-commission-toolbar', 'de comisiones')}
+          <div id="lobby-commission-table"></div>
+        </div>
+        <div class="lobby-analysis-card lobby-scatter-card"><div id="lobby-commission-scatter"></div></div>
+      </div>
     </section>
     <section class="lobby-panel lobby-ranking" aria-labelledby="lobby-outcomes">
       <h2 id="lobby-outcomes">En recinto sin sanción registrada</h2>
       <p class="note">Incluye proyectos sin sanción propia al corte, aunque hayan sido acumulados a otro expediente. La categoría también puede incluir trámites pendientes.</p>
+      ${periodNote('lobby-cases')}
       <div id="lobby-cases"></div>
     </section>
     <details class="method-note"><summary>Cómo se construyen los indicadores</summary>
@@ -344,7 +409,9 @@ function mount(view, monitor, people, commissions, votes, rosters, {groupBadge, 
   const showAuthorPage = bindPager(view.querySelector('#lobby-author-toolbar'), authors => {
     view.querySelector('#lobby-ranking').innerHTML = authors.length ? `
       <table aria-label="Ranking por proporción de proyectos con sanción">
-        <thead><tr><th scope="col">Legislador</th><th scope="col">Sancionados / presentados</th><th scope="col" aria-sort="descending">Tasa</th></tr></thead>
+        <thead><tr><th scope="col">Legislador</th><th scope="col" class="lobby-author-count">
+          <span aria-hidden="true">Sanc./<br>Pres.</span><span class="sr-only">Sancionados sobre presentados</span>
+        </th><th scope="col" aria-sort="descending">Tasa</th></tr></thead>
         <tbody>${authors.map(author => `<tr>
           <th scope="row" class="person-identity"><a href="#ficha/${encodeURIComponent(author.id)}">${escape(displayName(author.name))}</a> ${groupBadge(people.get(author.id))}</th>
           <td>${fmt.format(author.sanctioned)} / ${fmt.format(author.total)}</td>
@@ -366,30 +433,40 @@ function mount(view, monitor, people, commissions, votes, rosters, {groupBadge, 
     const authors = lobbyRanking(byType(type), people, Number(minimum.value));
     authorCount = authors.length;
     showAuthorPage(authors);
+    const highestRates = authors.slice(0, 2);
+    const mostProjects = authors.slice(2).sort((a, b) => b.total - a.total).slice(0, 2);
+    const highlighted = new Set([...highestRates, ...mostProjects].map(author => author.id));
     renderScatter(view.querySelector('#lobby-scatter'), authors.map(author => {
       const person = people.get(author.id);
       const space = group(person);
       return {x: author.total, rate: author.rate, size: 1, color: space.color, space: space.nombre,
+        label: highlighted.has(author.id) ? author.name.split(',')[0] : '',
         detail: `${author.name} (${person.bloque_referencia || space.nombre}) · ${author.sanctioned} de ${author.total} con sanción (${percent.format(author.rate)})`};
     }), {heading: 'Volumen y tasa de sanción', note: 'El color sigue la agrupación política de Panorama para cada autor.',
       xLabel: 'Proyectos presentados', yLabel: '% con sanción', volume: 'proyectos', outcome: 'con sanción'});
   }
 
   function renderTiming(cohort) {
+    const commissionId = commission.value;
     const baseline = lobbyIntervals(cohort);
-    const selected = commission.value ? lobbyIntervals(commissionProjects(cohort, commission.value)) : baseline;
+    const selected = commissionId ? lobbyIntervals(commissionProjects(cohort, commissionId)) : baseline;
     const scale = Math.max(1, ...[...baseline, ...selected].map(interval => interval.median ?? 0));
-    view.querySelector('#lobby-intervals').innerHTML = selected.map(({label, median, count}, index) => {
-      const reference = commission.value ? baseline[index].median : null;
+    const president = presidentFor(commissionId);
+    const leadership = commissionId ? `<p class="note lobby-timing-president">${president?.nombre
+      ? `Preside <strong>${escape(president.nombre)}</strong>${rosters.captura ? ` · Composición al ${escape(date(rosters.captura))}` : ''}`
+      : 'Presidencia sin datos'}.</p>` : '';
+    view.querySelector('#lobby-intervals').innerHTML = leadership + selected.map(({label, median, count}, index) => {
+      const reference = commissionId ? baseline[index].median : null;
+      const difference = median !== null && reference !== null ? ` (${differenceFormat.format(median - reference)})` : '';
       return `<div class="lobby-interval"><strong>${label}</strong>
         <div class="lobby-interval-label"><small>${fmt.format(count)} expedientes</small>
-          <span>${median === null ? 'Sin datos' : `${fmt.format(median)} días`}</span></div>
+          <span>${median === null ? 'Sin datos' : daysFormat.format(median) + difference}</span></div>
         ${median === null && reference === null ? '' : `<div class="lobby-track">
           ${median === null ? '' : `<i aria-hidden="true" style="width:${100 * median / scale}%"></i>`}
           ${reference === null ? '' : `<span class="lobby-benchmark" style="left:${100 * reference / scale}%" title="Mediana general: ${fmt.format(reference)} días"><span class="sr-only">Mediana general: ${fmt.format(reference)} días</span></span>`}
         </div>`}
       </div>`;
-    }).join('') + (commission.value ? '<p class="note lobby-marker-note">La línea punteada marca la mediana general.</p>' : '');
+    }).join('') + (commissionId ? '<p class="note lobby-marker-note">La línea punteada marca la mediana general. Entre paréntesis se muestra la diferencia en días.</p>' : '');
   }
 
   const showCommissionPage = bindPager(view.querySelector('#lobby-commission-toolbar'), rows => {
@@ -417,15 +494,19 @@ function mount(view, monitor, people, commissions, votes, rosters, {groupBadge, 
         rate: mentioned.length ? reached / mentioned.length : null};
     }).filter(row => row.calls || row.total).sort((a, b) => b.total - a.total || b.calls - a.calls);
     showCommissionPage(rows);
-    renderScatter(view.querySelector('#lobby-commission-scatter'), rows.filter(row => row.rate !== null).map(row => {
-      const president = rosters?.comisiones?.[row.id]?.integrantes.find(member => /^president[ea]$/i.test(member.cargo));
+    renderScatter(view.querySelector('#lobby-commission-scatter'), rows.filter(row => row.rate !== null).map((row, index) => {
+      const president = presidentFor(row.id);
       const person = people.get(president?.id);
       const space = person ? group(person) : president?.bloque ? spaceForBlock(president.bloque) : group();
+      const name = row.name.replace(/^Comisión Especial de /i, '');
+      const shortName = (name.length > 24 ? name.split(/,| y /i)[0] : name).toLocaleLowerCase('es-AR');
+      const label = shortName.length > 30 ? `${shortName.slice(0, 29).replace(/\s+\S*$/, '')}…` : shortName;
       return {x: row.calls, rate: row.rate, size: row.total, color: space.color, space: space.nombre,
+        label: index < 4 ? label.charAt(0).toLocaleUpperCase('es-AR') + label.slice(1) : '',
         detail: `${row.name} · ${row.calls} reuniones · ${row.reached} de ${row.total} en recinto (${percent.format(row.rate)}) · ${president ? `${president.nombre} (${president.bloque})` : 'Presidencia sin datos'}`};
     }), {heading: 'Reuniones y avance a recinto',
       note: 'El tamaño indica los expedientes en agenda. El color de la presidencia usa la misma agrupación política que Panorama. El gráfico incluye comisiones con expedientes identificados.',
-      xLabel: 'Reuniones publicadas', yLabel: '% con registro posterior en recinto', volume: 'reuniones', outcome: 'en recinto', bubbles: true});
+      xLabel: 'Reuniones publicadas', yLabel: '% con registro posterior en recinto', volume: 'reuniones', outcome: 'en recinto', bubbles: true, quadrants: true});
   }
 
   function renderSelectedFlow() {
@@ -434,7 +515,31 @@ function mount(view, monitor, people, commissions, votes, rosters, {groupBadge, 
     renderFlow(view.querySelector('#lobby-flow'), byType(flowTypes), projects.length, byBlock ? {people, spaceForBlock} : undefined);
   }
 
+  function renderPeriods() {
+    const range = (start, end) => {
+      const first = year.value && `${year.value}-01-01` > start ? `${year.value}-01-01` : start;
+      const last = year.value && `${year.value}-12-31` < end ? `${year.value}-12-31` : end;
+      return first <= last ? `del ${date(first)} al ${date(last)}` : 'sin cobertura en el año seleccionado';
+    };
+    const presentations = range(monitor.desde, presentationEnd);
+    const agenda = range(commissions.desde || monitor.desde, commissions.hasta < cutoff ? commissions.hasta : cutoff);
+    const followup = presentationEnd !== cutoff || (year.value && year.value < cutoff.slice(0, 4))
+      ? ` · Seguimiento al ${date(cutoff)}` : '';
+    const projectPeriod = `Presentaciones ${presentations}${followup}`;
+    const commissionPeriod = presentations === agenda ? `Presentaciones y reuniones ${presentations}${followup}`
+      : `${projectPeriod} · Reuniones ${agenda}`;
+    for (const note of view.querySelectorAll('[data-lobby-period]')) {
+      const id = note.dataset.lobbyPeriod;
+      const period = id.startsWith('lobby-commission-') ? commissionPeriod : projectPeriod;
+      note.textContent = period;
+      view.querySelector(`#${id}`).dataset.exportPeriod = period;
+    }
+    view.querySelector('#lobby-scatter').dataset.exportPeriod = projectPeriod;
+    view.querySelector('#lobby-commission-scatter').dataset.exportPeriod = commissionPeriod;
+  }
+
   function render() {
+    renderPeriods();
     const cohort = selectedLaws();
     const chamber = cohort.filter(project => project.recinto);
     const without = chamber.filter(project => !project.sancion);
